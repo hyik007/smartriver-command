@@ -1,0 +1,36 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "regions": ["sin1"],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        { "key": "Permissions-Policy", "value": "geolocation=(self), camera=(self), microphone=()" }
+      ]
+    }
+  ],
+  "rewrites": [
+    { "source": "/api/sensors", "destination": "/api/gateway?p=/api/sensors" },
+    { "source": "/api/rbac", "destination": "/api/gateway?p=/api/rbac" },
+    { "source": "/api/haze", "destination": "/api/gateway?p=/api/haze" },
+    { "source": "/api/action", "destination": "/api/gateway?p=/api/action" },
+    { "source": "/api/devices", "destination": "/api/gateway?p=/api/devices" },
+    { "source": "/api/simple_admin", "destination": "/api/gateway?p=/api/simple_admin" },
+    { "source": "/api/capture_proof_photo", "destination": "/api/gateway?p=/api/capture_proof_photo" },
+    { "source": "/api/export_csv", "destination": "/api/gateway?p=/api/export_csv" },
+    { "source": "/api/siren.wav", "destination": "/api/gateway?p=/api/siren.wav" },
+    { "source": "/api/sentinel.wav", "destination": "/api/gateway?p=/api/sentinel.wav" },
+    { "source": "/api/snapshot.jpg", "destination": "/api/gateway?p=/api/snapshot.jpg" },
+    { "source": "/video_feed", "destination": "/api/gateway?p=/video_feed" },
+    { "source": "/static/evidence/:file*", "destination": "/api/gateway?p=/static/evidence/:file*" },
+    { "source": "/static/items/:file*", "destination": "/api/gateway?p=/static/items/:file*" },
+    { "source": "/SmartRiver.apk", "destination": "/api/gateway?p=/SmartRiver.apk" },
+    { "source": "/download_standalone_app", "destination": "/api/gateway?p=/download_standalone_app" },
+    { "source": "/download_ios_profile", "destination": "/api/gateway?p=/download_ios_profile" },
+    { "source": "/((?!api/|assets/|static/|manifest\\.json|sw\\.js|apple-touch-icon\\.png|app_icon_).*)", "destination": "/index.html" }
+  ]
+}
