@@ -1,0 +1,455 @@
+export const ALLOWED_GATEWAY_PREFIXES = [
+  '/api/',
+  '/video_feed',
+  '/static/evidence/',
+  '/static/items/',
+  '/SmartRiver.apk',
+  '/download_standalone_app',
+  '/download_ios_profile',
+  '/manifest.json',
+  '/app_icon_192.png',
+  '/app_icon_512.png',
+  '/sw.js',
+] as const;
+
+export const MAX_JSON_BODY_BYTES = 1 * 1024 * 1024; // 1 MB
+export const MAX_UPLOAD_BODY_BYTES = 12 * 1024 * 1024; // 12 MB
+
+export interface GatewayPathValidation {
+  ok: boolean;
+  normalized?: string;
+  reason?: string;
+}
+
+export function validateGatewayPath(rawTarget: string): GatewayPathValidation {
+  if (!rawTarget || typeof rawTarget !== 'string') {
+    return { ok: false, reason: 'Empty target path' };
+  }
+  if (!rawTarget.startsWith('/') || rawTarget.startsWith('//')) {
+    return { ok: false, reason: 'Must start with a single leading slash' };
+  }
+  if (/[\x00-\x1f\x7f\\@]/.test(rawTarget)) {
+    return { ok: false, reason: 'Disallowed control, backslash, or authority character' };
+  }
+
+  let decoded = rawTarget;
+  for (let i = 0; i < 2; i += 1) {
+    try {
+      const next = decodeURIComponent(decoded);
+      if (next === decoded) break;
+      decoded = next;
+    } catch {
+      return { ok: false, reason: 'Malformed percent-encoding' };
+    }
+  }
+
+  if (
+    !decoded.startsWith('/') ||
+    decoded.startsWith('//') ||
+    decoded.includes('..') ||
+    /[\x00-\x1f\x7f\\@]/.test(decoded)
+  ) {
+    return { ok: false, reason: 'Traversal or unsafe decoded character detected' };
+  }
+
+  const matchesPrefix = ALLOWED_GATEWAY_PREFIXES.some((prefix) => decoded.startsWith(prefix));
+  if (!matchesPrefix) {
+    return { ok: false, reason: 'Path outside allowlisted gateway prefixes' };
+  }
+
+  return { ok: true, normalized: rawTarget };
+}
+
+export function getMaxBodyBytes(contentType: string | null): number {
+  const ct = String(contentType || '').toLowerCase();
+  if (ct.includes('multipart/form-data') || ct.includes('image/')) {
+    return MAX_UPLOAD_BODY_BYTES;
+  }
+  return MAX_JSON_BODY_BYTES;
+}
+
+export function applyGatewaySecurityHeaders(headers: Headers, isStaticAsset: boolean): void {
+  headers.set('cache-control', isStaticAsset ? 'public, max-age=300' : 'no-store');
+  headers.set('strict-transport-security', 'max-age=31536000; includeSubDomains');
+  headers.set('x-content-type-options', 'nosniff');
+  headers.set('x-frame-options', 'SAMEORIGIN');
+  headers.set('referrer-policy', 'strict-origin-when-cross-origin');
+  headers.set('permissions-policy', 'geolocation=(self), camera=(self), microphone=()');
+}
+
+function getBackendBaseUrl(): string {
+  return (process.env.SMARTRIVER_BACKEND_URL || 'http://54.169.219.227:8080').replace(/\/$/, '');
+}
+
+function calcAqiEpa(pm25: number): number {
+  const breakpoints: Array<[number, number, number, number]> = [
+    [0.0, 12.0, 0, 50],
+    [12.1, 35.4, 51, 100],
+    [35.5, 55.4, 101, 150],
+    [55.5, 150.4, 151, 200],
+    [150.5, 250.4, 201, 300],
+    [250.5, 500.4, 301, 500],
+  ];
+  for (const [lo, hi, aLo, aHi] of breakpoints) {
+    if (pm25 >= lo && pm25 <= hi) {
+      return Math.round(((aHi - aLo) / (hi - lo)) * (pm25 - lo) + aLo);
+    }
+  }
+  return pm25 > 500.4 ? 500 : 50;
+}
+
+async function buildHazeFallbackResponse(): Promise<Response> {
+  try {
+    const aqUrl =
+      'https://air-quality-api.open-meteo.com/v1/air-quality?latitude=1.6005&longitude=103.8185&current=pm10,pm2_5&timezone=Asia%2FSingapore';
+    const r = await fetch(aqUrl, { signal: AbortSignal.timeout(5000) });
+    if (r.ok) {
+      const data = (await r.json()) as { current?: { pm2_5?: number; pm10?: number } };
+      const pm25 = Number(data.current?.pm2_5 ?? 14.2);
+      const pm10 = Number(data.current?.pm10 ?? 22.1);
+      const aqi = calcAqiEpa(pm25);
+      let status = 'Optimal';
+      let color = '#16A34A';
+      if (aqi > 200) {
+        status = 'Hazardous';
+        color = '#991B1B';
+      } else if (aqi > 150) {
+        status = 'Unhealthy';
+        color = '#DC2626';
+      } else if (aqi > 100) {
+        status = 'Elevated';
+        color = '#EA580C';
+      } else if (aqi > 50) {
+        status = 'Moderate';
+        color = '#D97706';
+      }
+      return Response.json(
+        {
+          aqi,
+          status,
+          color,
+          pm25: Number(pm25.toFixed(1)),
+          pm10: Number(pm10.toFixed(1)),
+          hardware_active: false,
+          raw_dust: 0,
+          backend_online: false,
+        },
+        { headers: { 'Cache-Control': 'no-store' } }
+      );
+    }
+  } catch (err) {
+    console.error('[SmartRiver Gateway] Open-Meteo fallback error', err);
+  }
+  return Response.json(
+    {
+      aqi: 42,
+      status: 'Optimal',
+      color: '#16A34A',
+      pm25: 10.1,
+      pm10: 18.4,
+      hardware_active: false,
+      raw_dust: 0,
+      backend_online: false,
+    },
+    { headers: { 'Cache-Control': 'no-store' } }
+  );
+}
+
+function buildSensorsFallbackResponse(): Response {
+  return Response.json(
+    {
+      backend_online: false,
+      active_device: 'NODE-01',
+      active: 'STANDBY — EC2 edge server offline; showing cached station baseline.',
+      sensors: {
+        temperature: 28.0,
+        humidity: 82.0,
+        gas_level: 320,
+        dust_density: 0.008,
+        battery_v: 12.6,
+        current_ma: 195.0,
+        battery_percent: 94,
+        low_battery_warn: false,
+      },
+      sensor_health: {
+        device_id: 'NODE-01',
+        esp32: {
+          online: false,
+          state: 'OFF',
+          age_sec: null,
+          last_seen: '',
+          post_count: 0,
+          detail: 'EC2 edge server unreachable (OFF)',
+        },
+        modules: {
+          dht11: { name: 'DHT11 Temp & Humidity', on: false, ok: false, state: 'OFF', detail: 'Server offline (cached)' },
+          mq135: { name: 'MQ-135 Gas Sensor', on: false, ok: false, state: 'OFF', detail: 'Server offline (cached)' },
+          dust: { name: 'Optical Dust Sensor', on: false, ok: false, state: 'OFF', detail: 'Server offline (cached)' },
+          camera: { name: '4G RTSP Camera', on: false, ok: false, state: 'OFF', detail: 'Server offline (cached)' },
+          power: { name: 'Solar / Battery Power', on: false, ok: false, state: 'OFF', detail: 'Cached: 94% · 12.6V' },
+        },
+        summary: {
+          total: 5,
+          ok_count: 0,
+          fault_count: 0,
+          off_count: 5,
+          overall: 'OFFLINE',
+        },
+      },
+      devices: {
+        'NODE-01': {
+          id: 'NODE-01',
+          name: 'Sg. Tiram • Ulu Tiram Sector',
+          lat: 1.6005,
+          lng: 103.8185,
+          rtsp_url: 'rtsp://***:***@100.85.159.51:554/stream2',
+          sensors: {
+            temperature: 28.0,
+            humidity: 82.0,
+            gas_level: 320,
+            dust_density: 0.008,
+            battery_v: 12.6,
+            current_ma: 195.0,
+            battery_percent: 94,
+            low_battery_warn: false,
+          },
+        },
+        'NODE-02': {
+          id: 'NODE-02',
+          name: 'Sg. Tiram Upstream Beacon',
+          lat: 1.6042,
+          lng: 103.8155,
+          rtsp_url: 'rtsp://***:***@100.85.159.51:554/stream2',
+          sensors: {
+            temperature: 27.9,
+            humidity: 75.0,
+            gas_level: 145,
+            dust_density: 0.019,
+            battery_v: 12.4,
+            current_ma: 215.0,
+            battery_percent: 82,
+            low_battery_warn: false,
+          },
+        },
+        'NODE-03': {
+          id: 'NODE-03',
+          name: 'Sg. Tiram Downstream Gate',
+          lat: 1.596,
+          lng: 103.8225,
+          rtsp_url: 'rtsp://***:***@100.85.159.51:554/stream2',
+          sensors: {
+            temperature: 29.1,
+            humidity: 70.0,
+            gas_level: 195,
+            dust_density: 0.031,
+            battery_v: 12.5,
+            current_ma: 230.0,
+            battery_percent: 88,
+            low_battery_warn: false,
+          },
+        },
+      },
+      telemetry: {
+        incident_cat: 'STANDBY',
+        status: 'OFFLINE',
+        reasoning: 'EC2 edge server unreachable. Displaying cached Sungai Tiram baseline.',
+        gpu_temp: 0,
+        risk_score: 7,
+        river_color: 'NORMAL',
+        debris_count: 0,
+        latest_face: null,
+        detected_targets: [],
+        stream_online: false,
+        active_rtsp: 'rtsp://***:***@100.85.159.51:554/stream2',
+      },
+      deep_reasoning: {
+        confidence: 95,
+        predictive_forecast: 'EC2 edge link unavailable. Telemetry resumes automatically when server reconnects.',
+        recommended_sop: 'Verify EC2 process health on 54.169.219.227:8080.',
+        spatial_graph: 'Awaiting optical feed connection.',
+        visual_scene: 'Edge gateway offline fallback active.',
+      },
+      problems: {
+        'Gas Hazard': 0,
+        'Floating Debris': 0,
+        'Perimeter Breach': 0,
+        'Lens Tamper': 0,
+        'Water Discoloration': 0,
+      },
+      trend: [],
+      history: [],
+      audit: [],
+      gallery: [],
+    },
+    { headers: { 'Cache-Control': 'no-store' } }
+  );
+}
+
+function buildRbacFallbackResponse(): Response {
+  return Response.json(
+    {
+      backend_online: false,
+      users: {},
+      tasks: [],
+      daily_workflows: {},
+      inventory: [],
+      stock_logs: [],
+      notifications: [],
+      login_audit_logs: [],
+      security_stats: { ddos_blocked: 0, brute_blocked: 0 },
+      alarm_seq: 1,
+    },
+    { headers: { 'Cache-Control': 'no-store' } }
+  );
+}
+
+async function handleProxy(req: Request): Promise<Response> {
+  const reqUrl = new URL(req.url);
+  const rawTarget = reqUrl.searchParams.get('p') || '';
+
+  const validation = validateGatewayPath(rawTarget);
+  if (!validation.ok) {
+    return Response.json(
+      { ok: false, error: 'Invalid or disallowed gateway target path.' },
+      { status: 400 }
+    );
+  }
+
+  const upstreamParams = new URLSearchParams();
+  reqUrl.searchParams.forEach((value, key) => {
+    if (key !== 'p') {
+      upstreamParams.append(key, value);
+    }
+  });
+  const qs = upstreamParams.toString();
+  const targetUrl = `${getBackendBaseUrl()}${rawTarget}${qs ? `?${qs}` : ''}`;
+
+  const headers = new Headers();
+  const contentType = req.headers.get('content-type');
+  if (contentType) {
+    headers.set('content-type', contentType);
+  }
+  const authHeader = req.headers.get('authorization');
+  if (authHeader) {
+    headers.set('authorization', authHeader);
+  }
+  const srToken = req.headers.get('x-sr-token');
+  if (srToken) {
+    headers.set('x-sr-token', srToken);
+  }
+  const forwardedFor = req.headers.get('x-forwarded-for');
+  if (forwardedFor) {
+    headers.set('x-forwarded-for', forwardedFor);
+  }
+
+  const isVideoFeed = rawTarget === '/video_feed';
+  const isStaticAsset =
+    rawTarget.startsWith('/static/evidence/') || rawTarget.startsWith('/static/items/');
+
+  let bodyBuffer: ArrayBuffer | undefined;
+  if (req.method !== 'GET' && req.method !== 'HEAD') {
+    const maxBytes = getMaxBodyBytes(contentType);
+    const declaredLen = Number(req.headers.get('content-length') || '0');
+    if (declaredLen > maxBytes) {
+      return Response.json(
+        { ok: false, error: 'Payload exceeds gateway size limit.' },
+        { status: 413 }
+      );
+    }
+    bodyBuffer = await req.arrayBuffer();
+    if (bodyBuffer.byteLength > maxBytes) {
+      return Response.json(
+        { ok: false, error: 'Payload exceeds gateway size limit.' },
+        { status: 413 }
+      );
+    }
+  }
+
+  try {
+    const upstream = await fetch(targetUrl, {
+      method: req.method,
+      headers,
+      body: bodyBuffer,
+      redirect: 'manual',
+      signal: isVideoFeed ? req.signal : AbortSignal.timeout(9000),
+    });
+
+    const respHeaders = new Headers();
+    const upContentType = upstream.headers.get('content-type');
+    if (upContentType) {
+      respHeaders.set('content-type', upContentType);
+    }
+    const contentDisp = upstream.headers.get('content-disposition');
+    if (contentDisp) {
+      respHeaders.set('content-disposition', contentDisp);
+    }
+    const streamHeader = upstream.headers.get('x-stream-online');
+    if (streamHeader) {
+      respHeaders.set('x-stream-online', streamHeader);
+    }
+
+    if (isVideoFeed) {
+      respHeaders.set('cache-control', 'no-store, no-cache, must-revalidate');
+      respHeaders.set('x-accel-buffering', 'no');
+      if (!upContentType) {
+        respHeaders.set('content-type', 'multipart/x-mixed-replace; boundary=frame');
+      }
+      return new Response(upstream.body, {
+        status: upstream.status,
+        headers: respHeaders,
+      });
+    }
+
+    applyGatewaySecurityHeaders(respHeaders, isStaticAsset);
+
+    return new Response(upstream.body, {
+      status: upstream.status,
+      headers: respHeaders,
+    });
+  } catch (err) {
+    console.error('[SmartRiver Gateway]', rawTarget, err);
+
+    if (req.method === 'GET') {
+      if (rawTarget === '/api/haze') {
+        return buildHazeFallbackResponse();
+      }
+      if (rawTarget === '/api/sensors') {
+        return buildSensorsFallbackResponse();
+      }
+      if (rawTarget === '/api/rbac') {
+        return buildRbacFallbackResponse();
+      }
+      return Response.json(
+        { ok: false, backend_online: false, error: 'EC2 edge server unreachable' },
+        { status: 503, headers: { 'Cache-Control': 'no-store' } }
+      );
+    }
+
+    return Response.json(
+      { ok: false, error: 'EC2 edge server unreachable' },
+      { status: 503, headers: { 'Cache-Control': 'no-store' } }
+    );
+  }
+}
+
+export async function GET(req: Request): Promise<Response> {
+  return handleProxy(req);
+}
+
+export async function HEAD(req: Request): Promise<Response> {
+  return handleProxy(req);
+}
+
+export async function POST(req: Request): Promise<Response> {
+  return handleProxy(req);
+}
+
+export async function OPTIONS(): Promise<Response> {
+  return new Response(null, {
+    status: 204,
+    headers: {
+      'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-SR-Token',
+    },
+  });
+}
