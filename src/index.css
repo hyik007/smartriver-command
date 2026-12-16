@@ -1,0 +1,237 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Plus Jakarta Sans', 'Segoe UI', sans-serif;
+    color-scheme: light;
+    --lg-fill: #0d9488;
+    --lg-on: #10b981;
+    --lg-destructive: #e11d48;
+    --lg-corner-shape: squircle;
+  }
+
+  html.dark {
+    color-scheme: dark;
+    --lg-fill: #14b8a6;
+  }
+
+  html {
+    min-height: 100%;
+    overflow-x: clip;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100%;
+    overflow-x: clip;
+    touch-action: pan-y;
+    -webkit-overflow-scrolling: touch;
+    background-color: #f6f8fa;
+    color: #111827;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  input,
+  textarea,
+  select,
+  [contenteditable="true"] {
+    -webkit-user-select: text;
+    user-select: text;
+    touch-action: manipulation;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: #6b7280;
+    opacity: 1;
+  }
+
+  button,
+  a,
+  label,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+
+  @media (max-width: 768px) {
+    input,
+    select,
+    textarea {
+      font-size: 16px !important;
+    }
+  }
+
+  .dark body,
+  html.dark body {
+    background-color: #090d16;
+    color: #f1f5f9;
+  }
+
+  .mono,
+  code {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.leaflet-container {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  z-index: 1;
+  touch-action: pan-x pan-y pinch-zoom;
+}
+
+.sr-custom-pin {
+  background: transparent;
+  border: none;
+}
+
+/* Glisse Liquid Glass Brand Tokens (unlayered to override glisse defaults) */
+:root,
+[data-theme="light"] {
+  --lg-fill: #0d9488;
+  --lg-on: #10b981;
+  --lg-destructive: #e11d48;
+  --lg-corner-shape: squircle;
+}
+
+html.dark,
+[data-theme="dark"] {
+  --lg-fill: #14b8a6;
+}
+
+/* Pixel-accurate Glisse SegmentedControl widths so optical lens & labels never wrap */
+.sr-seg-2.lg-segmented {
+  --lg-tab-width: min(156px, calc((100vw - 44px) / 2));
+}
+.sr-seg-3.lg-segmented {
+  --lg-tab-width: min(110px, calc((100vw - 44px) / 3));
+}
+.sr-seg-4.lg-segmented {
+  --lg-tab-width: min(82px, calc((100vw - 44px) / 4));
+}
+.sr-seg-nav.lg-segmented {
+  --lg-tab-width: 78px;
+}
+@media (min-width: 640px) {
+  .sr-seg-2.lg-segmented {
+    --lg-tab-width: 176px;
+  }
+  .sr-seg-3.lg-segmented {
+    --lg-tab-width: 118px;
+  }
+  .sr-seg-4.lg-segmented {
+    --lg-tab-width: 132px;
+  }
+}
+.lg-segmented .lg-tab,
+.lg-segmented .lg-tab-copy {
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Responsive Glisse TabBar widths so all bottom navigation tabs fit 320px-430px without clipping */
+.sr-tabbar-4.lg-tab-bar {
+  --lg-tab-width: min(84px, calc((100vw - 32px) / 4));
+}
+.sr-tabbar-5.lg-tab-bar {
+  --lg-tab-width: min(72px, calc((100vw - 32px) / 5));
+}
+.lg-tab-bar .lg-tab,
+.lg-tab-bar .lg-tab-copy {
+  white-space: nowrap;
+  font-size: 11px;
+}
+@media (max-width: 360px) {
+  .lg-tab-bar .lg-tab,
+  .lg-tab-bar .lg-tab-copy {
+    font-size: 10px;
+  }
+}
+
+/* Clean White iOS 26 Atmospheric Backdrop so Glisse Liquid Glass bends real depth */
+.sr-glass-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(62% 48% at 12% 8%, rgba(20, 184, 166, 0.14) 0%, rgba(20, 184, 166, 0) 70%),
+    radial-gradient(56% 46% at 88% 12%, rgba(56, 189, 248, 0.16) 0%, rgba(56, 189, 248, 0) 72%),
+    radial-gradient(50% 42% at 50% 96%, rgba(99, 102, 241, 0.1) 0%, rgba(99, 102, 241, 0) 72%),
+    linear-gradient(180deg, #f8fbff 0%, #f1f6fb 52%, #f5f7fb 100%);
+}
+
+html.dark .sr-glass-backdrop {
+  background:
+    radial-gradient(62% 48% at 12% 8%, rgba(20, 184, 166, 0.18) 0%, rgba(20, 184, 166, 0) 70%),
+    radial-gradient(56% 46% at 88% 12%, rgba(56, 189, 248, 0.16) 0%, rgba(56, 189, 248, 0) 72%),
+    radial-gradient(50% 42% at 50% 96%, rgba(99, 102, 241, 0.14) 0%, rgba(99, 102, 241, 0) 72%),
+    linear-gradient(180deg, #070b14 0%, #0b1220 100%);
+}
+
+@keyframes sr-splash-bar {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.animate-sr-splash-bar {
+  animation: sr-splash-bar 1.15s ease-in-out infinite;
+}
+
+@keyframes sr-banner-in {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-sr-banner-in {
+  animation: sr-banner-in 0.22s ease-out;
+}
+
+@media print {
+  body.sr-printing-report {
+    background: #fff !important;
+    padding: 0 !important;
+  }
+  body.sr-printing-report .sr-app-shell,
+  body.sr-printing-report .sr-no-print {
+    display: none !important;
+  }
+  body.sr-printing-report .sr-print-modal {
+    position: static !important;
+    inset: auto !important;
+    overflow: visible !important;
+    background: #fff !important;
+    padding: 0 !important;
+    display: block !important;
+  }
+  body.sr-printing-report .sr-print-sheet {
+    max-width: 100% !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+  }
+}
