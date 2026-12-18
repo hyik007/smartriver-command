@@ -1,0 +1,90 @@
+{
+  "model": "SmartRiver-AI v2.0 (YOLO11n River-Tuned + CIE-Lab Water ML)",
+  "classes": {
+    "0": "person",
+    "1": "floating_debris",
+    "2": "boat_vessel"
+  },
+  "dataset": {
+    "train_imgs": 456,
+    "val_imgs": 48,
+    "train_boxes": 971,
+    "val_boxes": 70,
+    "hard_neg": 175
+  },
+  "water_baseline": {
+    "version": "2.0",
+    "trained_at": "2026-12-13 17:14:44",
+    "sample_count": 173,
+    "lab_mean": [
+      147.232,
+      129.404,
+      137.485
+    ],
+    "lab_std": [
+      12.575,
+      2.5,
+      5.517
+    ],
+    "ab_mean": [
+      129.4042,
+      137.4845
+    ],
+    "ab_cov_inv": [
+      [
+        0.167502,
+        0.007712
+      ],
+      [
+        0.007712,
+        0.028838
+      ]
+    ],
+    "ab_z_threshold": 4.0,
+    "hsv_mean": [
+      33.202,
+      49.309,
+      149.03
+    ],
+    "hsv_std": [
+      19.812,
+      16.814,
+      13.064
+    ],
+    "lap_var_p10": 699.99,
+    "legacy_false_murky_rate": 0.0058,
+    "calibrated_false_murky_rate": 0.0
+  },
+  "benchmark": {
+    "val_metrics": {
+      "mAP50": 0.9743,
+      "mAP50_95": 0.8004,
+      "precision": 0.945,
+      "recall": 0.9692
+    },
+    "clean_neg_benchmark": {
+      "frames_tested": 24,
+      "legacy_false_positives": 6,
+      "new_false_positives": 1,
+      "legacy_false_murky": 1,
+      "new_false_murky": 0,
+      "legacy_avg_gpu_ms": 35.96,
+      "new_avg_gpu_ms": 28.28
+    },
+    "real_jb_debris_captures": {
+      "AUTO_CCTV_1797147459049": {
+        "legacy_detections": [],
+        "new_detections": [
+          "floating_debris"
+        ]
+      },
+      "AUTO_CCTV_1797147581476": {
+        "legacy_detections": [],
+        "new_detections": [
+          "floating_debris"
+        ]
+      }
+    }
+  },
+  "weights_bytes": 5442899
+}

@@ -1,0 +1,7 @@
+path: C:/Users/Hong Yik/.gemini/antigravity/scratch/smartriver-command/ml/dataset
+train: images/train
+val: images/val
+names:
+  0: person
+  1: floating_debris
+  2: boat_vessel
