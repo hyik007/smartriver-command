@@ -25,6 +25,7 @@ import { AdminTab } from './components/AdminTab';
 import { AlarmOverlay } from './components/AlarmOverlay';
 import { AuthScreen } from './components/AuthScreen';
 import { DossiersTab } from './components/DossiersTab';
+import { DualDemoView } from './components/DualDemoView';
 import { EvidenceReportModal } from './components/EvidenceReportModal';
 import { GisMapTab } from './components/GisMapTab';
 import { InstallAppPrompt } from './components/InstallAppPrompt';
@@ -37,7 +38,7 @@ import { SplashScreen } from './components/SplashScreen';
 import { TrackingTab } from './components/TrackingTab';
 import { TutorialModal } from './components/TutorialModal';
 import { WorkerPortal } from './components/WorkerPortal';
-import { api, cleanText, clearAuthToken, getAndroidBridge, getAuthToken, isAdminRole } from './lib/api';
+import { api, cleanText, clearAuthToken, clearStoredAuthUser, getAndroidBridge, getAuthToken, getStoredAuthUser, isAdminRole, setStoredAuthUser } from './lib/api';
 import { isSecondaryHqTab } from './lib/navLayout';
 import type { DailyComplianceReportParams } from './lib/dailyReport';
 import { getLiveBoxCoords, reverseGeocodeBoxName, SUNGAI_TIRAM_BOX } from './lib/riverMap';
@@ -164,12 +165,25 @@ const INITIAL_RBAC: RbacState = {
 };
 
 export function App() {
+  const isDualDemoRoute =
+    typeof window !== 'undefined' &&
+    (window.location.pathname.replace(/\/+$/, '') === '/demo' ||
+      new URLSearchParams(window.location.search).get('demo') === '1');
+
+  if (isDualDemoRoute) {
+    return <DualDemoView />;
+  }
+
+  return <SmartRiverMainApp />;
+}
+
+function SmartRiverMainApp() {
   const [currentUser, setCurrentUser] = useState<RbacUser | null>(() => {
     try {
-      const saved = localStorage.getItem('sr_strict_auth_user');
+      const saved = getStoredAuthUser();
       const token = getAuthToken();
       if (!saved || !token) {
-        if (saved && !token) localStorage.removeItem('sr_strict_auth_user');
+        if (saved && !token) clearStoredAuthUser();
         return null;
       }
       return JSON.parse(saved) as RbacUser;
@@ -452,7 +466,7 @@ export function App() {
           authEpochRef.current += 1;
           clearAuthToken();
           setCurrentUser(null);
-          localStorage.removeItem('sr_strict_auth_user');
+          clearStoredAuthUser();
         }
         setInitialLoaded(true);
         return;
@@ -501,7 +515,7 @@ export function App() {
           Boolean(freshUser.hazmat_shirt) !== Boolean(cur.hazmat_shirt);
         if (changed) {
           setCurrentUser(freshUser);
-          localStorage.setItem('sr_strict_auth_user', JSON.stringify(freshUser));
+          setStoredAuthUser(JSON.stringify(freshUser));
         }
       }
 
@@ -609,7 +623,7 @@ export function App() {
       stopSiren();
       clearAuthToken();
       setCurrentUser(null);
-      localStorage.removeItem('sr_strict_auth_user');
+      clearStoredAuthUser();
     };
     window.addEventListener('sr:unauthorized', onUnauthorized);
     return () => window.removeEventListener('sr:unauthorized', onUnauthorized);
@@ -650,7 +664,7 @@ export function App() {
     clearAuthToken();
     getAndroidBridge()?.setAuthenticatedUser?.('', '');
     setCurrentUser(null);
-    localStorage.removeItem('sr_strict_auth_user');
+    clearStoredAuthUser();
   };
 
   const handleBroadcastAlarm = async () => {

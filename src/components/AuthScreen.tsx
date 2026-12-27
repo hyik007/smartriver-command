@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { AlertCircle, ArrowRight, Lock, Smartphone, User, UserPlus, Waves } from 'lucide-react';
+import { AlertCircle, ArrowRight, Columns2, Lock, Smartphone, User, UserPlus, Waves } from 'lucide-react';
 import { Button, Checkbox, Glass, Input, SegmentedControl } from 'glisse';
-import { api, cleanText, getClientPlatformLabel, setAuthToken } from '../lib/api';
+import { api, cleanText, getClientPlatformLabel, getSessionScope, setAuthToken, setStoredAuthUser } from '../lib/api';
 import { signInSupabaseOperator } from '../lib/supabaseSync';
 import { openInstallPrompt } from './InstallAppPrompt';
 import type { RbacUser } from '../types';
@@ -13,7 +13,12 @@ interface AuthScreenProps {
 
 export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess, backendOnline }) => {
   const [registerMode, setRegisterMode] = useState(false);
-  const [userId, setUserId] = useState('');
+  const [userId, setUserId] = useState(() => {
+    const scope = getSessionScope().toLowerCase();
+    if (scope === 'hq' || scope === 'admin') return 'HQ-ADMIN-01';
+    if (scope === 'worker' || scope === 'android') return 'WORKER-01';
+    return '';
+  });
   const [fullName, setFullName] = useState('');
   const [password, setPassword] = useState('');
   const [remember, setRemember] = useState(true);
@@ -56,7 +61,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess, backendOnline
         // Dual-Sync Supabase Auth session (non-blocking if offline)
         void signInSupabaseOperator(res.user.id || uid, pwd);
         if (remember) {
-          localStorage.setItem('sr_strict_auth_user', JSON.stringify(res.user));
+          setStoredAuthUser(JSON.stringify(res.user));
         }
         onSuccess(res.user);
       } else {
@@ -223,7 +228,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess, backendOnline
           </form>
         </Glass>
 
-        <div className="mt-5 flex items-center justify-center">
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
           <Button
             size="sm"
             icon={<Smartphone className="w-3.5 h-3.5" />}
@@ -231,6 +236,17 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess, backendOnline
           >
             Install Mobile App
           </Button>
+          {!getSessionScope() && (
+            <Button
+              size="sm"
+              icon={<Columns2 className="w-3.5 h-3.5" />}
+              onClick={() => {
+                window.location.href = '/demo';
+              }}
+            >
+              1-Click Dual Demo
+            </Button>
+          )}
         </div>
       </div>
     </div>

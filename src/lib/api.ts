@@ -266,10 +266,30 @@ export function exportInventoryCsv(items: InventoryItem[]): void {
 }
 
 const AUTH_TOKEN_KEY = 'sr_auth_token';
+const AUTH_USER_KEY = 'sr_strict_auth_user';
+
+export function getSessionScope(): string {
+  try {
+    if (typeof window === 'undefined') return '';
+    const s = new URLSearchParams(window.location.search).get('session') || '';
+    return s.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 24);
+  } catch {
+    return '';
+  }
+}
+
+function getAuthStorage(): Storage {
+  return getSessionScope() ? sessionStorage : localStorage;
+}
+
+function scopedKey(base: string): string {
+  const scope = getSessionScope();
+  return scope ? `${base}_${scope}` : base;
+}
 
 export function getAuthToken(): string {
   try {
-    return localStorage.getItem(AUTH_TOKEN_KEY) || '';
+    return getAuthStorage().getItem(scopedKey(AUTH_TOKEN_KEY)) || '';
   } catch {
     return '';
   }
@@ -277,8 +297,10 @@ export function getAuthToken(): string {
 
 export function setAuthToken(token: string): void {
   try {
-    if (token) localStorage.setItem(AUTH_TOKEN_KEY, token);
-    else localStorage.removeItem(AUTH_TOKEN_KEY);
+    const store = getAuthStorage();
+    const key = scopedKey(AUTH_TOKEN_KEY);
+    if (token) store.setItem(key, token);
+    else store.removeItem(key);
   } catch {
     /* ignore */
   }
@@ -286,7 +308,31 @@ export function setAuthToken(token: string): void {
 
 export function clearAuthToken(): void {
   try {
-    localStorage.removeItem(AUTH_TOKEN_KEY);
+    getAuthStorage().removeItem(scopedKey(AUTH_TOKEN_KEY));
+  } catch {
+    /* ignore */
+  }
+}
+
+export function getStoredAuthUser(): string | null {
+  try {
+    return getAuthStorage().getItem(scopedKey(AUTH_USER_KEY));
+  } catch {
+    return null;
+  }
+}
+
+export function setStoredAuthUser(json: string): void {
+  try {
+    getAuthStorage().setItem(scopedKey(AUTH_USER_KEY), json);
+  } catch {
+    /* ignore */
+  }
+}
+
+export function clearStoredAuthUser(): void {
+  try {
+    getAuthStorage().removeItem(scopedKey(AUTH_USER_KEY));
   } catch {
     /* ignore */
   }
