@@ -254,7 +254,7 @@ function buildSensorsFallbackResponse(): Response {
         status: 'OFFLINE',
         reasoning: 'EC2 edge server unreachable. Displaying cached Sungai Tiram baseline.',
         gpu_temp: 0,
-        risk_score: 7,
+        risk_score: 5,
         river_color: 'NORMAL',
         debris_count: 0,
         latest_face: null,

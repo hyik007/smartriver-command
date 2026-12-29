@@ -124,7 +124,7 @@ const INITIAL_SENSORS: SensorsResponse = {
     incident_cat: 'NOMINAL',
     status: 'SAFE',
     reasoning: 'All environmental sensors operating within baseline.',
-    risk_score: 7,
+    risk_score: 2,
     river_color: 'NORMAL',
     debris_count: 0,
     stream_online: false,
