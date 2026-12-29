@@ -1035,7 +1035,7 @@ function SmartRiverMainApp() {
                 complianceLogs={rbacData.compliance_logs || []}
                 loginAuditLogs={rbacData.login_audit_logs || []}
                 securityStats={rbacData.security_stats || {}}
-                demoVideoMode={Boolean(sensorsData.telemetry?.demo_video_mode)}
+                demoVideoMode={sensorsData.telemetry?.demo_video_mode}
                 onOpenPersonnelModal={(u) => {
                   setEditingPersonnel(u);
                   setPersonnelModalOpen(true);

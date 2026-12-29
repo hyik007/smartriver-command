@@ -394,7 +394,7 @@ export const api = {
       body: JSON.stringify({ action, ...extra }),
     }),
 
-  postSimpleAdmin: <T = { ok: boolean; error?: string; message?: string; node_id?: string }>(
+  postSimpleAdmin: <T = { ok: boolean; error?: string; message?: string; node_id?: string; demo_video_mode?: boolean }>(
     payload: Record<string, unknown>
   ) =>
     fetchJson<T>('/api/simple_admin', {

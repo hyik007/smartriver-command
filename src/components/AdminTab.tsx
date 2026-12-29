@@ -57,7 +57,7 @@ export const AdminTab: React.FC<AdminTabProps> = ({
   complianceLogs = [],
   loginAuditLogs,
   securityStats,
-  demoVideoMode = false,
+  demoVideoMode,
   onOpenPersonnelModal,
   onRefresh,
   showToast,
@@ -73,6 +73,15 @@ export const AdminTab: React.FC<AdminTabProps> = ({
   const [newLockPin, setNewLockPin] = useState('');
   const [hiddenDrawerOpen, setHiddenDrawerOpen] = useState(false);
   const [, setSecretTapCount] = useState(0);
+  const [localDemoMode, setLocalDemoMode] = useState<boolean>(() => {
+    if (typeof demoVideoMode === 'boolean') return demoVideoMode;
+    try {
+      return sessionStorage.getItem('sr_demo_video_mode') === '1';
+    } catch {
+      return false;
+    }
+  });
+  const effectiveDemoMode = typeof demoVideoMode === 'boolean' ? demoVideoMode : localDemoMode;
 
   const handleRevealSecretDrawer = () => {
     setSecretTapCount((c) => {
@@ -88,8 +97,15 @@ export const AdminTab: React.FC<AdminTabProps> = ({
   const handleToggleDemoVideo = async (enabled: boolean) => {
     setBusy('demo_video');
     try {
-      await api.postSimpleAdmin({ action: 'toggle_demo_video', enabled });
-      showToast(enabled ? 'Demo sample video feed ON.' : 'Demo sample video feed OFF (live RTSP only).');
+      const res = await api.postSimpleAdmin({ action: 'toggle_demo_video', enabled });
+      const nextState = typeof res?.demo_video_mode === 'boolean' ? res.demo_video_mode : enabled;
+      setLocalDemoMode(nextState);
+      try {
+        sessionStorage.setItem('sr_demo_video_mode', nextState ? '1' : '0');
+      } catch {
+        // ignore storage errors
+      }
+      showToast(nextState ? 'Demo sample video feed ON.' : 'Demo sample video feed OFF (live RTSP only).');
       onRefresh();
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Toggle failed');
@@ -758,7 +774,7 @@ export const AdminTab: React.FC<AdminTabProps> = ({
                 Sample River Video Feed
               </div>
               <div className="text-[11px] text-slate-500 dark:text-slate-400">
-                {demoVideoMode
+                {effectiveDemoMode
                   ? 'ON · Running Sungai Skudai sample through live YOLO11n AI'
                   : 'OFF · Hardware 4G RTSP stream only'}
               </div>
@@ -766,7 +782,7 @@ export const AdminTab: React.FC<AdminTabProps> = ({
             <div className="flex items-center gap-2.5 shrink-0">
               <Switch
                 aria-label="Sample River Video Feed"
-                checked={demoVideoMode}
+                checked={effectiveDemoMode}
                 disabled={busy === 'demo_video'}
                 onCheckedChange={(checked) => {
                   void handleToggleDemoVideo(Boolean(checked));
