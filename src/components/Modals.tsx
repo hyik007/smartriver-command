@@ -296,10 +296,22 @@ export const DossierDetailModal: React.FC<{
               )}
               {trigTel && (
                 <div className="px-3 py-2 flex items-center gap-2 flex-wrap text-[11px] mono text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-900 border-t border-slate-200/70 dark:border-slate-800">
-                  {trigTel.gas_ppm !== undefined && <span>Gas {trigTel.gas_ppm} ppm</span>}
-                  {trigTel.risk_score !== undefined && <span>· Risk {trigTel.risk_score}%</span>}
+                  {trigTel.risk_score !== undefined && (
+                    <span className={`font-bold px-1.5 py-0.5 rounded ${
+                      trigTel.risk_score >= 70
+                        ? 'bg-rose-100 text-rose-800'
+                        : trigTel.risk_score >= 40
+                          ? 'bg-amber-100 text-amber-900'
+                          : 'bg-emerald-50 text-emerald-700'
+                    }`}>
+                      Pure MAX {trigTel.risk_score}%
+                    </span>
+                  )}
+                  {trigTel.gas_ppm !== undefined && <span>· Gas {trigTel.gas_ppm} ppm</span>}
+                  {trigTel.dust_mgm3 !== undefined && <span>· Dust {Number(trigTel.dust_mgm3).toFixed(2)} mg/m³</span>}
+                  {trigTel.temperature !== undefined && <span>· Temp {Number(trigTel.temperature).toFixed(1)}°C</span>}
                   {trigTel.water_color && <span>· Water {trigTel.water_color}</span>}
-                  {trigTel.debris_count !== undefined && <span>· Debris {trigTel.debris_count}</span>}
+                  {trigTel.debris_count !== undefined && <span>· Trash {trigTel.debris_count}</span>}
                 </div>
               )}
             </div>

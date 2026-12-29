@@ -56,6 +56,8 @@ import {
   resolveItemImg,
 } from '../lib/api';
 import { getLiveBoxCoords, SUNGAI_TIRAM_BOX } from '../lib/riverMap';
+import { calculatePureMaxRisk } from '../lib/riskScore';
+import { resolveEvidenceUrl } from '../lib/dailyReport';
 import {
   getPhoneNotificationPermission,
   requestPhoneNotificationPermission,
@@ -684,10 +686,32 @@ export const WorkerPortal: React.FC<WorkerPortalProps> = ({
   });
 
   const tel = sensorsData.telemetry;
-  const riskScore = Math.round(Number(tel?.risk_score ?? 7));
+  const liveSensors = sensorsData.sensors;
+  const livePureMax = calculatePureMaxRisk({
+    debrisCount: Number(tel?.debris_count ?? 0),
+    gasPpm: Number(liveSensors?.gas_level ?? 0),
+    dustMgM3: Number(liveSensors?.dust_density ?? 0),
+    riverColor: String(tel?.river_color || 'NORMAL'),
+    temperatureC: Number(liveSensors?.temperature ?? 25),
+    cameraTamper: String(tel?.incident_cat || '').toUpperCase().includes('TAMPER') ||
+      String(tel?.incident_cat || '').toUpperCase().includes('VANDALISM'),
+  });
+  const riskScore = Math.max(Math.round(Number(tel?.risk_score ?? 0)), livePureMax.score);
   const statusUpper = String(tel?.status || 'SAFE').toUpperCase();
   const isCritical = riskScore >= 70 || statusUpper.includes('DANGER') || statusUpper.includes('CRITICAL');
   const isElevated = !isCritical && (riskScore >= 40 || statusUpper.includes('WARN') || statusUpper.includes('ELEVATED'));
+  const liveSensorAlerts = (
+    [
+      livePureMax.breakdown.tamper >= 70 && 'Camera Tamper (100% CRITICAL)',
+      livePureMax.breakdown.gas >= 40 && `Gas ${Math.round(liveSensors?.gas_level ?? 0)} ppm (${livePureMax.breakdown.gas}%)`,
+      livePureMax.breakdown.dust >= 40 && `Dust ${Number(liveSensors?.dust_density ?? 0).toFixed(2)} mg/m³ (${livePureMax.breakdown.dust}%)`,
+      livePureMax.breakdown.waterColor >= 40 && `Water ${tel?.river_color || 'ANOMALY'} (${livePureMax.breakdown.waterColor}%)`,
+      livePureMax.breakdown.trash >= 40 && `AI Trash ${tel?.debris_count ?? 0} items (${livePureMax.breakdown.trash}%)`,
+      livePureMax.breakdown.heat >= 40 && `Heat ${Number(liveSensors?.temperature ?? 25).toFixed(1)}°C (${livePureMax.breakdown.heat}%)`,
+    ].filter(Boolean) as string[]
+  );
+  const needsHazmatAdvice =
+    livePureMax.breakdown.gas >= 40 || livePureMax.breakdown.dust >= 40 || livePureMax.breakdown.heat >= 70;
 
   const displayTemp =
     tempUnit === 'F'
@@ -773,6 +797,62 @@ export const WorkerPortal: React.FC<WorkerPortalProps> = ({
                 Reveal PIN
               </span>
             </button>
+
+            {(isCritical || isElevated || liveSensorAlerts.length > 0) && (
+              <div
+                role="alert"
+                data-testid="worker-sensor-warning-banner"
+                className={`p-3 rounded-2xl border shadow-xs space-y-1.5 ${
+                  isCritical
+                    ? 'bg-rose-50 border-rose-300 text-rose-950'
+                    : 'bg-amber-50 border-amber-300 text-amber-950'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5 text-xs font-extrabold">
+                    <AlertTriangle
+                      className={`w-4 h-4 shrink-0 ${isCritical ? 'text-rose-600' : 'text-amber-600'}`}
+                      aria-hidden="true"
+                    />
+                    <span>
+                      {isCritical ? 'CRITICAL SENSOR WARNING' : 'ELEVATED SENSOR WARNING'} · {riskScore}%
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setCardsOpen(true)}
+                    className={`px-2 py-0.5 rounded-lg text-[10px] font-bold border cursor-pointer ${
+                      isCritical
+                        ? 'bg-white border-rose-300 text-rose-800'
+                        : 'bg-white border-amber-300 text-amber-900'
+                    }`}
+                  >
+                    Live Sensors
+                  </button>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {(liveSensorAlerts.length > 0
+                    ? liveSensorAlerts
+                    : [`Pure MAX Risk ${riskScore}% (${tel?.incident_cat || statusUpper})`]).map((item) => (
+                    <span
+                      key={item}
+                      className={`mono text-[10px] font-bold px-2 py-0.5 rounded-md border ${
+                        isCritical
+                          ? 'bg-rose-100/90 border-rose-300 text-rose-900'
+                          : 'bg-amber-100/90 border-amber-300 text-amber-900'
+                      }`}
+                    >
+                      {item}
+                    </span>
+                  ))}
+                </div>
+                <p className="text-[11px] font-medium opacity-90">
+                  {needsHazmatAdvice
+                    ? 'Safety Advisory: Wear respirator / Level-B PPE before approaching NODE-01.'
+                    : 'Field Advisory: Inspect riverbank sector & capture evidence before closing task.'}
+                </p>
+              </div>
+            )}
           </>
         )}
 
@@ -846,6 +926,25 @@ export const WorkerPortal: React.FC<WorkerPortalProps> = ({
 
                   const toggleMin = () =>
                     setExpandedTasks((m) => ({ ...m, [t.task_id]: !m[t.task_id] }));
+
+                  const snap = t.telemetry_snapshot;
+                  const snapPureMax = snap
+                    ? calculatePureMaxRisk({
+                        debrisCount: Number(snap.debris_count ?? 0),
+                        gasPpm: Number(snap.gas_ppm ?? 0),
+                        dustMgM3: Number(snap.dust_mgm3 ?? 0),
+                        riverColor: String(snap.water_color || 'NORMAL'),
+                        temperatureC: Number(snap.temperature ?? 25),
+                      })
+                    : null;
+                  const taskRiskPct = Math.max(
+                    Number(snap?.risk_score ?? 0),
+                    snapPureMax?.score ?? 0
+                  );
+                  const taskIsCrit = taskRiskPct >= 70 || String(t.priority || '').toUpperCase() === 'CRITICAL';
+                  const fallbackGalleryImg = sensorsData.gallery?.[0]?.scene_img || '';
+                  const effectiveCctvImg = cctvImg || fallbackGalleryImg;
+                  const cctvUrl = effectiveCctvImg ? resolveEvidenceUrl(effectiveCctvImg) : '';
 
                   if (t.status === 'PENDING') {
                     return (
@@ -922,36 +1021,66 @@ export const WorkerPortal: React.FC<WorkerPortalProps> = ({
                           </div>
                         </div>
 
+                        {/* Always-visible Evidence & Sensor Warning Preview on Open Pending Tasks */}
+                        {(cctvUrl || snap) && (
+                          <button
+                            type="button"
+                            data-testid={`task-cctv-evidence-${t.task_id}`}
+                            onClick={() => setInspectTask(t)}
+                            className={`w-full rounded-xl border p-2 flex items-center gap-2.5 text-left transition cursor-pointer ${
+                              taskIsCrit
+                                ? 'border-rose-200 bg-rose-50/45 hover:bg-rose-50'
+                                : 'border-amber-200 bg-amber-50/45 hover:bg-amber-50'
+                            }`}
+                          >
+                            {cctvUrl && (
+                              <img
+                                src={cctvUrl}
+                                alt="CCTV Problem Evidence"
+                                className="w-20 h-14 rounded-lg object-cover bg-slate-950 shrink-0 border border-slate-200"
+                              />
+                            )}
+                            <div className="min-w-0 flex-1 space-y-1">
+                              <div className={`text-[11px] font-bold flex items-center gap-1 ${taskIsCrit ? 'text-rose-800' : 'text-amber-900'}`}>
+                                <Camera className="w-3 h-3 shrink-0" />
+                                <span>CCTV Evidence &amp; Sensor Warning</span>
+                              </div>
+                              <div className="flex flex-wrap gap-1 mono text-[10px] font-semibold">
+                                {taskRiskPct > 0 && (
+                                  <span className={`px-1.5 py-0.5 rounded ${taskIsCrit ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-900'}`}>
+                                    Risk {taskRiskPct}%
+                                  </span>
+                                )}
+                                {snap?.gas_ppm !== undefined && (
+                                  <span className={`px-1.5 py-0.5 rounded ${Number(snap.gas_ppm) >= 780 ? 'bg-rose-100 text-rose-800' : 'bg-white text-slate-700 border border-slate-200'}`}>
+                                    Gas {snap.gas_ppm} ppm
+                                  </span>
+                                )}
+                                {snap?.debris_count !== undefined && Number(snap.debris_count) > 0 && (
+                                  <span className="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900">
+                                    Trash {snap.debris_count}
+                                  </span>
+                                )}
+                                {snap?.dust_mgm3 !== undefined && Number(snap.dust_mgm3) >= 0.15 && (
+                                  <span className="px-1.5 py-0.5 rounded bg-rose-100 text-rose-800">
+                                    Dust {Number(snap.dust_mgm3).toFixed(2)}
+                                  </span>
+                                )}
+                                {snap?.water_color && snap.water_color !== 'NORMAL' && (
+                                  <span className="px-1.5 py-0.5 rounded bg-rose-100 text-rose-800">
+                                    {snap.water_color}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                            <Eye className={`w-4 h-4 shrink-0 ${taskIsCrit ? 'text-rose-600' : 'text-amber-700'}`} />
+                          </button>
+                        )}
+
                         {!isMinimized && t.problem && (
                           <p className="text-xs text-slate-600 leading-relaxed">
                             {cleanText(t.problem)}
                           </p>
-                        )}
-
-                        {!isMinimized && cctvImg && (
-                          <button
-                            type="button"
-                            onClick={() => setInspectTask(t)}
-                            className="w-full rounded-xl border border-rose-200 bg-rose-50/40 p-2 flex items-center gap-3 text-left hover:bg-rose-50 transition cursor-pointer"
-                          >
-                            <img
-                              src={`/static/evidence/${cctvImg}`}
-                              alt="CCTV Problem View"
-                              className="w-20 h-14 rounded-lg object-cover bg-slate-950 shrink-0"
-                            />
-                            <div className="min-w-0 flex-1">
-                              <div className="text-[11px] font-bold text-rose-700 flex items-center gap-1">
-                                <Camera className="w-3 h-3" />
-                                CCTV Problem Evidence
-                              </div>
-                              <div className="text-[11px] text-slate-600 mt-0.5 truncate">
-                                {t.telemetry_snapshot?.gas_ppm !== undefined
-                                  ? `Gas ${t.telemetry_snapshot.gas_ppm} ppm · Risk ${t.telemetry_snapshot.risk_score ?? 0}%`
-                                  : 'Tap to inspect hazard frame in big view'}
-                              </div>
-                            </div>
-                            <Eye className="w-4 h-4 text-rose-600 shrink-0" />
-                          </button>
                         )}
 
                         {!isMinimized && (
@@ -1041,7 +1170,51 @@ export const WorkerPortal: React.FC<WorkerPortalProps> = ({
                       </div>
 
                       {isMinimized ? (
-                        <div className="space-y-1.5">
+                        <div className="space-y-2">
+                          {(cctvUrl || snap) && (
+                            <button
+                              type="button"
+                              data-testid={`task-cctv-evidence-${t.task_id}`}
+                              onClick={() => setInspectTask(t)}
+                              className={`w-full rounded-xl border p-2 flex items-center gap-2.5 text-left transition cursor-pointer ${
+                                taskIsCrit
+                                  ? 'border-rose-200 bg-rose-50/45 hover:bg-rose-50'
+                                  : 'border-amber-200 bg-amber-50/45 hover:bg-amber-50'
+                              }`}
+                            >
+                              {cctvUrl && (
+                                <img
+                                  src={cctvUrl}
+                                  alt="CCTV Problem Evidence"
+                                  className="w-16 h-12 rounded-lg object-cover bg-slate-950 shrink-0 border border-slate-200"
+                                />
+                              )}
+                              <div className="min-w-0 flex-1 space-y-1">
+                                <div className={`text-[11px] font-bold flex items-center gap-1 ${taskIsCrit ? 'text-rose-800' : 'text-amber-900'}`}>
+                                  <Camera className="w-3 h-3 shrink-0" />
+                                  <span>CCTV Evidence · Sensor Warning</span>
+                                </div>
+                                <div className="flex flex-wrap gap-1 mono text-[10px] font-semibold">
+                                  {taskRiskPct > 0 && (
+                                    <span className={`px-1.5 py-0.5 rounded ${taskIsCrit ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-900'}`}>
+                                      Risk {taskRiskPct}%
+                                    </span>
+                                  )}
+                                  {snap?.gas_ppm !== undefined && (
+                                    <span className="px-1.5 py-0.5 rounded bg-white text-slate-700 border border-slate-200">
+                                      Gas {snap.gas_ppm} ppm
+                                    </span>
+                                  )}
+                                  {snap?.debris_count !== undefined && Number(snap.debris_count) > 0 && (
+                                    <span className="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900">
+                                      Trash {snap.debris_count}
+                                    </span>
+                                  )}
+                                </div>
+                              </div>
+                              <Maximize2 className="w-3.5 h-3.5 text-rose-600 shrink-0" />
+                            </button>
+                          )}
                           <Progress value={pctSteps} max={100} aria-label="Task step progress" />
                           <div className="flex items-center justify-between text-[11px] text-slate-500">
                             <span>
@@ -1066,42 +1239,74 @@ export const WorkerPortal: React.FC<WorkerPortalProps> = ({
 
                       {!isMinimized && (
                         <>
-                          {/* CCTV Problem Evidence Card (Tap to Inspect Big) */}
-                          {cctvImg && (
+                          {/* CCTV Problem Evidence & Sensor Warning Card (Tap to Inspect Big) */}
+                          {(cctvUrl || snap) && (
                             <button
                               type="button"
                               data-testid={`task-cctv-evidence-${t.task_id}`}
                               onClick={() => setInspectTask(t)}
-                              className="w-full rounded-xl border border-rose-200 bg-rose-50/35 overflow-hidden text-left hover:border-rose-300 transition cursor-pointer"
+                              className={`w-full rounded-xl border overflow-hidden text-left transition cursor-pointer ${
+                                taskIsCrit
+                                  ? 'border-rose-200 bg-rose-50/35 hover:border-rose-300'
+                                  : 'border-amber-200 bg-amber-50/35 hover:border-amber-300'
+                              }`}
                             >
-                              <div className="px-3 py-1.5 bg-rose-50 border-b border-rose-200/70 flex items-center justify-between text-[11px]">
-                                <span className="font-bold text-rose-800 flex items-center gap-1.5">
+                              <div className={`px-3 py-1.5 border-b flex items-center justify-between text-[11px] ${
+                                taskIsCrit
+                                  ? 'bg-rose-50 border-rose-200/70'
+                                  : 'bg-amber-50 border-amber-200/70'
+                              }`}>
+                                <span className={`font-bold flex items-center gap-1.5 ${taskIsCrit ? 'text-rose-800' : 'text-amber-900'}`}>
                                   <Camera className="w-3.5 h-3.5" />
-                                  CCTV Evidence · Problem View
+                                  CCTV Evidence · Sensor Warning
                                 </span>
-                                <span className="font-semibold text-rose-700 flex items-center gap-1">
+                                <span className={`font-semibold flex items-center gap-1 ${taskIsCrit ? 'text-rose-700' : 'text-amber-800'}`}>
                                   <Maximize2 className="w-3 h-3" />
                                   Inspect Big
                                 </span>
                               </div>
                               <div className="p-2 flex items-center gap-3">
-                                <img
-                                  src={`/static/evidence/${cctvImg}`}
-                                  alt="CCTV Problem Evidence"
-                                  className="w-24 h-16 rounded-lg object-cover bg-slate-950 shrink-0"
-                                />
+                                {cctvUrl && (
+                                  <img
+                                    src={cctvUrl}
+                                    alt="CCTV Problem Evidence"
+                                    className="w-24 h-16 rounded-lg object-cover bg-slate-950 shrink-0"
+                                  />
+                                )}
                                 <div className="min-w-0 flex-1 space-y-1">
                                   <div className="text-xs font-semibold text-slate-900 line-clamp-1">
                                     {cleanText(t.problem || t.title)}
                                   </div>
-                                  <div className="mono text-[11px] text-slate-600 flex flex-wrap gap-x-2">
-                                    {t.telemetry_snapshot?.gas_ppm !== undefined ? (
-                                      <>
-                                        <span>Trigger Gas {t.telemetry_snapshot.gas_ppm} ppm</span>
-                                        <span>· Risk {t.telemetry_snapshot.risk_score ?? 0}%</span>
-                                      </>
-                                    ) : (
-                                      <span>NODE-01 Riverbank CCTV Capture</span>
+                                  <div className="mono text-[10px] font-semibold flex flex-wrap gap-1">
+                                    {taskRiskPct > 0 && (
+                                      <span className={`px-1.5 py-0.5 rounded ${taskIsCrit ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-900'}`}>
+                                        Pure MAX {taskRiskPct}%
+                                      </span>
+                                    )}
+                                    {snap?.gas_ppm !== undefined && (
+                                      <span className="px-1.5 py-0.5 rounded bg-white text-slate-700 border border-slate-200">
+                                        Gas {snap.gas_ppm} ppm
+                                      </span>
+                                    )}
+                                    {snap?.dust_mgm3 !== undefined && (
+                                      <span className="px-1.5 py-0.5 rounded bg-white text-slate-700 border border-slate-200">
+                                        Dust {Number(snap.dust_mgm3).toFixed(2)}
+                                      </span>
+                                    )}
+                                    {snap?.temperature !== undefined && (
+                                      <span className="px-1.5 py-0.5 rounded bg-white text-slate-700 border border-slate-200">
+                                        Temp {Number(snap.temperature).toFixed(1)}°C
+                                      </span>
+                                    )}
+                                    {snap?.debris_count !== undefined && (
+                                      <span className="px-1.5 py-0.5 rounded bg-white text-slate-700 border border-slate-200">
+                                        Trash {snap.debris_count}
+                                      </span>
+                                    )}
+                                    {snap?.water_color && snap.water_color !== 'NORMAL' && (
+                                      <span className="px-1.5 py-0.5 rounded bg-rose-100 text-rose-800">
+                                        Water {snap.water_color}
+                                      </span>
                                     )}
                                   </div>
                                 </div>
