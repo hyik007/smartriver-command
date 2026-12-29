@@ -40,6 +40,7 @@ interface AdminTabProps {
   complianceLogs?: ComplianceLogItem[];
   loginAuditLogs: LoginAuditItem[];
   securityStats: { ddos_blocked?: number; brute_blocked?: number };
+  demoVideoMode?: boolean;
   onOpenPersonnelModal: (user: RbacUser | null) => void;
   onRefresh: () => void;
   showToast: (msg: string) => void;
@@ -56,6 +57,7 @@ export const AdminTab: React.FC<AdminTabProps> = ({
   complianceLogs = [],
   loginAuditLogs,
   securityStats,
+  demoVideoMode = false,
   onOpenPersonnelModal,
   onRefresh,
   showToast,
@@ -69,6 +71,32 @@ export const AdminTab: React.FC<AdminTabProps> = ({
   const [busy, setBusy] = useState('');
   const [showCurrentPin, setShowCurrentPin] = useState(false);
   const [newLockPin, setNewLockPin] = useState('');
+  const [hiddenDrawerOpen, setHiddenDrawerOpen] = useState(false);
+  const [, setSecretTapCount] = useState(0);
+
+  const handleRevealSecretDrawer = () => {
+    setSecretTapCount((c) => {
+      const next = c + 1;
+      if (next >= 2) {
+        setHiddenDrawerOpen((v) => !v);
+        return 0;
+      }
+      return next;
+    });
+  };
+
+  const handleToggleDemoVideo = async (enabled: boolean) => {
+    setBusy('demo_video');
+    try {
+      await api.postSimpleAdmin({ action: 'toggle_demo_video', enabled });
+      showToast(enabled ? 'Demo sample video feed ON.' : 'Demo sample video feed OFF (live RTSP only).');
+      onRefresh();
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Toggle failed');
+    } finally {
+      setBusy('');
+    }
+  };
 
   const nodeList = Object.values(devices || {});
   const userList = Object.values(users || {});
@@ -707,6 +735,53 @@ export const AdminTab: React.FC<AdminTabProps> = ({
             )}
           </div>
         </div>
+      </div>
+
+      {/* Discreet hidden footer trigger — double-click / tap twice to open hidden Demo Video switch */}
+      <div className="pt-2 pb-1 flex flex-col items-center gap-2">
+        <button
+          type="button"
+          data-testid="hq-secret-footer-trigger"
+          onClick={handleRevealSecretDrawer}
+          className="text-[11px] mono text-slate-400/70 hover:text-slate-500 dark:text-slate-600 dark:hover:text-slate-400 select-none cursor-default transition"
+        >
+          SmartRiver Command Engine · v2.0 · Build 2026B
+        </button>
+
+        {hiddenDrawerOpen && (
+          <div
+            data-testid="hq-hidden-demo-panel"
+            className="w-full max-w-md rounded-xl bg-slate-50 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 px-4 py-3 flex items-center justify-between gap-3 shadow-xs"
+          >
+            <div className="min-w-0">
+              <div className="text-xs font-bold text-slate-800 dark:text-slate-100">
+                Sample River Video Feed
+              </div>
+              <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                {demoVideoMode
+                  ? 'ON · Running Sungai Skudai sample through live YOLO11n AI'
+                  : 'OFF · Hardware 4G RTSP stream only'}
+              </div>
+            </div>
+            <div className="flex items-center gap-2.5 shrink-0">
+              <Switch
+                aria-label="Sample River Video Feed"
+                checked={demoVideoMode}
+                disabled={busy === 'demo_video'}
+                onCheckedChange={(checked) => {
+                  void handleToggleDemoVideo(Boolean(checked));
+                }}
+              />
+              <button
+                type="button"
+                onClick={() => setHiddenDrawerOpen(false)}
+                className="text-[11px] font-semibold text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
+              >
+                Hide
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

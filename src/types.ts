@@ -35,6 +35,7 @@ export interface TelemetryData {
   stream_online: boolean;
   beacon_on?: boolean;
   active_rtsp?: string;
+  demo_video_mode?: boolean;
 }
 
 export interface DeepReasoning {
