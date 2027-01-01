@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="148" height="148" viewBox="0 0 148 148" role="img" aria-label="SDG 6: Clean Water and Sanitation">
+  <rect width="148" height="148" rx="12" fill="#26BDE2"/>
+  <text x="14" y="36" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="30" font-weight="800" fill="#FFFFFF">6</text>
+  <text x="40" y="23" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="10.5" font-weight="800" fill="#FFFFFF">CLEAN WATER</text>
+  <text x="40" y="35" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif" font-size="10.5" font-weight="800" fill="#FFFFFF">AND SANITATION</text>
+  <!-- Water drop & vessel emblem -->
+  <path d="M52 58 H96 L88 118 H60 Z" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M57 86 Q66 80 74 86 T91 86 L88 114 H60 Z" fill="#FFFFFF" fill-opacity="0.9"/>
+  <path d="M74 62 C74 62 66 72 66 77 A8 8 0 0 0 82 77 C82 72 74 62 74 62 Z" fill="#FFFFFF"/>
+  <path d="M74 123 V136 M66 130 L74 138 L82 130" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+</svg>

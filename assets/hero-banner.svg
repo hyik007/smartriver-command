@@ -1,0 +1,48 @@
+<svg width="100%" viewBox="0 0 1200 300" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="SmartRiver Command — Contactless Solar IoT &amp; YOLO11n River Surveillance">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="300" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#071a26" />
+      <stop offset="55%" stop-color="#0b2838" />
+      <stop offset="100%" stop-color="#0e3a4c" />
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#26bde2" />
+      <stop offset="100%" stop-color="#34d399" />
+    </linearGradient>
+    <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#38bdf8" fill-opacity="0.16" />
+    </pattern>
+  </defs>
+  <rect x="0" y="0" width="1200" height="300" rx="18" fill="url(#bg)" />
+  <rect x="0" y="0" width="1200" height="300" rx="18" fill="url(#grid)" />
+  <rect x="48" y="0" width="260" height="3" fill="url(#accent)" />
+
+  <!-- Top Pill -->
+  <rect x="48" y="34" width="388" height="28" rx="14" fill="#0f2f42" stroke="#1e516b" />
+  <circle cx="66" cy="48" r="4.5" fill="#34d399" />
+  <text x="80" y="52" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" font-weight="600" fill="#bae6fd">CONTACTLESS SOLAR IoT  ·  YOLO11n  ·  SHA-256 AUDIT</text>
+
+  <!-- Title & Pitch -->
+  <text x="48" y="114" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="44" font-weight="800" fill="#f8fafc" letter-spacing="-0.8">SmartRiver Command</text>
+  <text x="48" y="150" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="17.5" fill="#cbd5e1">Contactless solar IoT &amp; AI river surveillance platform for predictive environmental action.</text>
+  <text x="48" y="176" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" fill="#7dd3fc">https://smartriver-command.vercel.app  ·  Southern University College (CSIS3003 / CSIS3103)</text>
+
+  <!-- Metric Cards Row -->
+  <g transform="translate(48, 204)">
+    <rect x="0" y="0" width="256" height="66" rx="10" fill="#08202e" stroke="#1c4961" />
+    <text x="16" y="30" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="22" font-weight="800" fill="#34d399">97.43% mAP@50</text>
+    <text x="16" y="50" font-family="ui-monospace, monospace" font-size="11.5" fill="#94a3b8">94.50% Prec · 96.92% Recall</text>
+
+    <rect x="274" y="0" width="256" height="66" rx="10" fill="#08202e" stroke="#1c4961" />
+    <text x="290" y="30" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="22" font-weight="800" fill="#38bdf8">28.28 ms/frame</text>
+    <text x="290" y="50" font-family="ui-monospace, monospace" font-size="11.5" fill="#94a3b8">YOLO11n + CIE-Lab on EC2</text>
+
+    <rect x="548" y="0" width="256" height="66" rx="10" fill="#08202e" stroke="#1c4961" />
+    <text x="564" y="30" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="22" font-weight="800" fill="#26bde2">0.0% False-Murky</text>
+    <text x="564" y="50" font-family="ui-monospace, monospace" font-size="11.5" fill="#94a3b8">Contactless · Zero Corrosion</text>
+
+    <rect x="822" y="0" width="282" height="66" rx="10" fill="#08202e" stroke="#1c4961" />
+    <text x="838" y="30" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="22" font-weight="800" fill="#fbbf24">13 / 13 Tests Pass</text>
+    <text x="838" y="50" font-family="ui-monospace, monospace" font-size="11.5" fill="#94a3b8">SHA-256 Chain · 100m Geofence</text>
+  </g>
+</svg>
