@@ -2,6 +2,16 @@
 
 All notable changes to **SmartRiver Command** are documented in this file.
 
+## [2.2.0] — 2027-01-01
+### Added
+- **Zero-Hardware Reproducibility & Self-Hosting:** Zero-dependency mock edge server (`scripts/mock-edge-server.mjs`), Malaysian river seed data (`scripts/seed-mock-data.json`), 1-command `npm run dev:mock`, and `Dockerfile` + `docker-compose.yml`.
+- **Expanded Core Tests & Coverage (`22/22` across 9 suites):** Added Haversine 100 m GPS geofence tests (`tests/geofence.test.mjs`), end-to-end brute-force lockout / single-use burn / hardware bounds tests (`tests/bruteForceLockout.test.mjs`), `npm run typecheck`, and native Node.js coverage reporting (`npm run test:coverage`).
+- **Reproducible Evaluation CLI (`ml/evaluate_benchmark.py`):** Added `--synthetic-smoke` and real bundled Johor river `--sample-frames` CIE-Lab verification (both verified in GitHub Actions CI).
+- **License Rationale, AGPL-3.0 Audit & STRIDE Threat Model:** Added `LICENSE-RATIONALE.md`, updated `THIRD_PARTY_LICENSES.md` with explicit Ultralytics `AGPL-3.0` compatibility obligations, rewrote `SECURITY.md` with a full STRIDE threat model, and added `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `ROADMAP.md`, plus `docs/` (`ARCHITECTURE`, `API_REFERENCE`, `DEPLOYMENT`, `RUNBOOK`, `BENCHMARKS`, `ESP32_SENSOR_AUTH`).
+- **Supply-Chain Security & Governance:** Enabled CodeQL SAST (`javascript-typescript` & `python`), grouped weekly Dependabot updates, `npm audit` CI gate, `main` branch protection, and upgraded GitHub Actions to Node 24-ready `checkout@v7`, `setup-node@v7`, and `codeql-action@v4`.
+
+---
+
 ## [2.1.0] — 2027-01-01
 ### Added
 - **Apple Liquid Glass KeyGen Admin PWA (`/keygen`):** Installable owner-only PWA built with `liquid-glass-react`, luminous ocean-aurora backdrop, global **Portal Activation Gate ON / OFF** master switch, **Revoke All Guests** kill-switch, and per-code revocation.

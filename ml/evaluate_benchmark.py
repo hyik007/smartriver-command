@@ -2,12 +2,15 @@
 """
 SmartRiver Command — Reproducible Benchmark & Evaluation CLI
 
-Supports two modes:
-  1. Full dataset evaluation (Ultralytics YOLO11n + clean-water false-positive sweep):
-     python ml/evaluate_benchmark.py --weights weights/smartriver_yolo11n.pt --data dataset.yaml
-
-  2. Zero-dataset synthetic smoke verification (runs anywhere with Python 3.10+):
+Supports three modes:
+  1. Zero-dataset synthetic smoke verification (pure Python stdlib):
      python ml/evaluate_benchmark.py --synthetic-smoke --out benchmark_report.json
+
+  2. Public sample-frames evaluation on bundled Johor riverbank photos (Pillow or OpenCV):
+     python ml/evaluate_benchmark.py --sample-frames --out sample_frames_report.json
+
+  3. Full dataset evaluation (Ultralytics YOLO11n + clean-water false-positive sweep):
+     python ml/evaluate_benchmark.py --weights weights/smartriver_yolo11n.pt --data dataset.yaml
 """
 
 from __future__ import annotations
@@ -18,6 +21,15 @@ import math
 import time
 from pathlib import Path
 from typing import Any
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+SAMPLE_EVIDENCE_DIR = REPO_ROOT / "assets" / "evidence"
+PUBLIC_RIVER_SAMPLES = [
+    ("sungai_johor_clean_baseline", "ai-sungai-johor-safe.jpg", "NORMAL"),
+    ("sungai_skudai_elevated_frame", "ai-sungai-skudai-elevated.jpg", "NORMAL"),
+    ("sungai_johor_jetty_field", "field-sungai-johor-jetty-rig.jpg", "NORMAL"),
+    ("sungai_skudai_field_rig", "field-station-sungai-skudai.jpg", "NORMAL"),
+]
 
 
 def clamp_pct(value: float) -> int:
@@ -54,6 +66,24 @@ def pure_max_risk(
     return {"score": score, "tier": tier, "breakdown": breakdown}
 
 
+def rgb_to_cie_lab(r_255: float, g_255: float, b_255: float) -> tuple[float, float, float]:
+    """Convert sRGB (0..255) to D65 CIE-Lab (L* 0..100, a*, b*) using pure stdlib math."""
+    def lin(c: float) -> float:
+        u = max(0.0, min(1.0, c / 255.0))
+        return u / 12.92 if u <= 0.04045 else ((u + 0.055) / 1.055) ** 2.4
+
+    r, g, b = lin(r_255), lin(g_255), lin(b_255)
+    x = (r * 0.4124564 + g * 0.3575761 + b * 0.1804375) / 0.95047
+    y = (r * 0.2126729 + g * 0.7151522 + b * 0.0721750) / 1.00000
+    z = (r * 0.0193339 + g * 0.1191920 + b * 0.9503041) / 1.08883
+
+    def f(t: float) -> float:
+        return t ** (1.0 / 3.0) if t > 0.008856 else (7.787 * t) + (16.0 / 116.0)
+
+    fx, fy, fz = f(x), f(y), f(z)
+    return (116.0 * fy - 16.0, 500.0 * (fx - fy), 200.0 * (fy - fz))
+
+
 def cie_lab_delta_e(sample_lab: tuple[float, float, float], baseline_lab: tuple[float, float, float]) -> float:
     return math.sqrt(
         (sample_lab[0] - baseline_lab[0]) ** 2
@@ -74,9 +104,82 @@ def classify_water_lab(sample_lab: tuple[float, float, float], baseline_lab: tup
     return {"label": label, "l_star": round(l_star, 2), "delta_e": round(delta_e, 2)}
 
 
+def extract_water_roi_rgb(image_path: Path) -> tuple[float, float, float, int, int]:
+    """Extract mean RGB from the lower-center river water ROI (y: 52%..84%, x: 20%..80%)."""
+    try:
+        from PIL import Image  # type: ignore
+
+        with Image.open(image_path) as im:
+            rgb = im.convert("RGB")
+            w, h = rgb.size
+            roi = rgb.crop((int(w * 0.20), int(h * 0.52), int(w * 0.80), int(h * 0.84)))
+            roi = roi.resize((64, 36))
+            pixels = list(roi.get_flattened_data() if hasattr(roi, "get_flattened_data") else roi.getdata())
+            n = max(1, len(pixels))
+            r_mean = sum(p[0] for p in pixels) / n
+            g_mean = sum(p[1] for p in pixels) / n
+            b_mean = sum(p[2] for p in pixels) / n
+            return r_mean, g_mean, b_mean, w, h
+    except ImportError:
+        import cv2  # type: ignore
+
+        img = cv2.imread(str(image_path))
+        if img is None:
+            raise RuntimeError(f"Could not decode image {image_path}")
+        h, w = img.shape[:2]
+        roi = img[int(h * 0.52) : int(h * 0.84), int(w * 0.20) : int(w * 0.80)]
+        b_mean, g_mean, r_mean = [float(v) for v in roi.mean(axis=(0, 1))]
+        return r_mean, g_mean, b_mean, w, h
+
+
+def run_sample_frames_eval() -> dict[str, Any]:
+    """Evaluate CIE-Lab water consistency across real bundled Johor river photos."""
+    t0 = time.perf_counter()
+    samples_lab: list[tuple[str, str, str, tuple[float, float, float], tuple[int, int]]] = []
+    for case_name, filename, expected in PUBLIC_RIVER_SAMPLES:
+        fp = SAMPLE_EVIDENCE_DIR / filename
+        if not fp.exists():
+            raise FileNotFoundError(f"Missing public sample frame: {fp}")
+        r, g, b, w, h = extract_water_roi_rgb(fp)
+        lab = rgb_to_cie_lab(r, g, b)
+        samples_lab.append((case_name, filename, expected, lab, (w, h)))
+
+    # Anchor baseline on the clean Sungai Johor riverbank reference frame
+    baseline_lab = samples_lab[0][3]
+    results = []
+    false_murky = 0
+    for case_name, filename, expected, lab, (w, h) in samples_lab:
+        res = classify_water_lab(lab, baseline_lab)
+        passed = res["label"] == expected
+        if not passed:
+            false_murky += 1
+        results.append(
+            {
+                "case": case_name,
+                "file": f"assets/evidence/{filename}",
+                "resolution": f"{w}x{h}",
+                "expected": expected,
+                **res,
+                "passed": passed,
+            }
+        )
+
+    elapsed_ms = round((time.perf_counter() - t0) * 1000, 2)
+    report = {
+        "mode": "sample-frames",
+        "elapsed_ms": elapsed_ms,
+        "frames_evaluated": len(results),
+        "false_murky_count": false_murky,
+        "false_murky_rate": round(false_murky / max(1, len(results)), 4),
+        "baseline_lab": [round(v, 2) for v in baseline_lab],
+        "results": results,
+    }
+    assert false_murky == 0, f"Unexpected false murky detections on clean sample frames: {results}"
+    return report
+
+
 def run_synthetic_smoke() -> dict[str, Any]:
     t0 = time.perf_counter()
-    # Baseline clean Johor river water in CIE-Lab
     baseline = (68.5, 2.1, 14.2)
     water_cases = [
         ("clean_johor_sun", (67.2, 2.8, 15.0), "NORMAL"),
@@ -124,7 +227,7 @@ def run_yolo_eval(weights: Path, data_yaml: Path, clean_water_dir: Path | None) 
         from ultralytics import YOLO  # type: ignore
     except ImportError as exc:
         raise SystemExit(
-            "Ultralytics is not installed. Install Python ML dependencies or run --synthetic-smoke."
+            "Ultralytics is not installed. Install Python ML dependencies or run --synthetic-smoke / --sample-frames."
         ) from exc
 
     model = YOLO(str(weights))
@@ -156,6 +259,7 @@ def run_yolo_eval(weights: Path, data_yaml: Path, clean_water_dir: Path | None) 
 def main() -> None:
     parser = argparse.ArgumentParser(description="SmartRiver Command reproducible benchmark CLI")
     parser.add_argument("--synthetic-smoke", action="store_true", help="Run zero-dataset CIE-Lab & Pure MAX smoke checks")
+    parser.add_argument("--sample-frames", action="store_true", help="Run CIE-Lab water verification on bundled Johor river sample frames")
     parser.add_argument("--weights", type=Path, help="Path to trained YOLO11n weights (.pt)")
     parser.add_argument("--data", type=Path, help="Path to YOLO dataset YAML")
     parser.add_argument("--clean-water-dir", type=Path, default=None, help="Optional folder of unseen clean-water frames")
@@ -164,10 +268,12 @@ def main() -> None:
 
     if args.synthetic_smoke:
         report = run_synthetic_smoke()
+    elif args.sample_frames:
+        report = run_sample_frames_eval()
     elif args.weights and args.data:
         report = run_yolo_eval(args.weights, args.data, args.clean_water_dir)
     else:
-        parser.error("Specify either --synthetic-smoke OR both --weights and --data.")
+        parser.error("Specify --synthetic-smoke, --sample-frames, OR both --weights and --data.")
 
     text = json.dumps(report, indent=2)
     if args.out:
