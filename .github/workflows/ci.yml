@@ -56,7 +56,7 @@ jobs:
 
       - name: Scan for private keys, hardcoded server IPs & real activation secrets
         run: |
-          if git grep -n -E 'BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY|eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9' -- ':!package-lock.json'; then
+          if git grep -n -E 'BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY|eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9' -- ':!package-lock.json' ':!.github/workflows/ci.yml'; then
             echo "ERROR: Potential private key or JWT secret committed!"
             exit 1
           fi
