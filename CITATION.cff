@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you reference SmartRiver Command or its Pure MAX river risk model in academic research, please cite it using the metadata below."
 title: "SmartRiver Command: Contactless Solar IoT and YOLO11n River Pollution Surveillance System"
-version: "2.1.0"
+version: "2.2.0"
 date-released: "2027-01-01"
 type: software
 license: NOASSERTION

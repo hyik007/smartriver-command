@@ -22,8 +22,8 @@ Detects floating trash, oil slicks, toxic gas, smoke, and camera tampering in re
   <a href="./SECURITY.md">
     <img src="https://img.shields.io/badge/CodeQL_SAST_%2B_Pen--Tests-Verified-059669?style=for-the-badge&logo=securityscorecard&logoColor=white" alt="CodeQL SAST & Pen-Tests Verified" />
   </a>
-  <a href="https://github.com/hyik007/smartriver-command/releases/tag/v2.1.0">
-    <img src="https://img.shields.io/badge/Release-v2.1.0_Latest-0f172a?style=for-the-badge&logo=github&logoColor=white" alt="Release v2.1.0 Latest" />
+  <a href="https://github.com/hyik007/smartriver-command/releases/tag/v2.2.0">
+    <img src="https://img.shields.io/badge/Release-v2.2.0_Latest-0f172a?style=for-the-badge&logo=github&logoColor=white" alt="Release v2.2.0 Latest" />
   </a>
   <a href="https://wa.me/60107681707">
     <img src="https://img.shields.io/badge/WhatsApp-Request_Code-25D366?style=for-the-badge&logo=whatsapp&logoColor=white" alt="WhatsApp Contact" />
@@ -380,6 +380,7 @@ Launches the self-hosted `mock-edge` backend (`:8080`) and web frontend (`:4173`
 npm run typecheck                                        # Static TypeScript check
 npm run test:coverage                                    # 9 test suites (22/22) + native coverage report
 python ml/evaluate_benchmark.py --synthetic-smoke        # Reproducible CIE-Lab & Pure MAX eval check
+python ml/evaluate_benchmark.py --sample-frames          # Real Johor river sample-frame CIE-Lab check
 npm run build                                            # Production bundle build (sourcemap: false)
 ```
 

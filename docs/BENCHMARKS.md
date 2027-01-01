@@ -29,14 +29,21 @@
 
 ## 3. Reproducible Benchmark Commands
 
-### A. Zero-Dataset Smoke Verification (Works on Any Machine with Python 3.10+)
+### A. Zero-Dataset Smoke Verification (Pure Python Stdlib)
 Verifies the CIE-Lab ΔE water classifier (clean water vs. dark oil/sludge) and all 8 Pure MAX single-sensor proof cases, emitting a JSON report:
 
 ```bash
 python ml/evaluate_benchmark.py --synthetic-smoke --out benchmark_report.json
 ```
 
-### B. Full YOLO11n + Clean-Water Evaluation (With Your Weights & YOLO Dataset)
+### B. Real Bundled Johor River Sample-Frames Check (`assets/evidence/`)
+Computes pixel-level RGB → D65 CIE-Lab water-ROI baselines across 4 bundled real Sungai Johor and Sungai Skudai field photos (`0.0%` false murky rate verified in CI):
+
+```bash
+python ml/evaluate_benchmark.py --sample-frames --out sample_frames_report.json
+```
+
+### C. Full YOLO11n + Clean-Water Evaluation (With Your Weights & YOLO Dataset)
 ```bash
 python ml/evaluate_benchmark.py \
   --weights weights/smartriver_yolo11n.pt \

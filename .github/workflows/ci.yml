@@ -35,8 +35,11 @@ jobs:
       - name: Run unit & integration test suites with coverage report
         run: npm run test:coverage
 
-      - name: Run Python benchmark smoke verification (CIE-Lab & Pure MAX)
-        run: python3 ml/evaluate_benchmark.py --synthetic-smoke
+      - name: Run Python benchmark verification (synthetic smoke + real Johor sample frames)
+        run: |
+          python3 ml/evaluate_benchmark.py --synthetic-smoke
+          python3 -c "import PIL" 2>/dev/null || python3 -m pip install --quiet pillow
+          python3 ml/evaluate_benchmark.py --sample-frames
 
       - name: Build production bundles
         run: npm run build
