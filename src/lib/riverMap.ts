@@ -5,6 +5,65 @@ export const SUNGAI_TIRAM_BOX = {
   lon: 103.81926,
 } as const;
 
+export const GEOFENCE_RADIUS_METERS = 100;
+
+/**
+ * Great-circle Haversine distance in meters between two WGS84 coordinates.
+ */
+export function haversineDistanceMeters(
+  lat1: number,
+  lon1: number,
+  lat2: number,
+  lon2: number
+): number {
+  if (
+    !Number.isFinite(lat1) ||
+    !Number.isFinite(lon1) ||
+    !Number.isFinite(lat2) ||
+    !Number.isFinite(lon2)
+  ) {
+    return Number.POSITIVE_INFINITY;
+  }
+  const R = 6_371_000; // Earth mean radius in meters
+  const toRad = (deg: number) => (deg * Math.PI) / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(Math.max(0, 1 - a)));
+  return R * c;
+}
+
+export interface GeofenceCheckResult {
+  withinRadius: boolean;
+  distanceMeters: number;
+  radiusMeters: number;
+  requiresOffsiteReason: boolean;
+}
+
+/**
+ * Evaluate whether a field operator's GPS fix is inside the station's check-in geofence.
+ * Fails closed (`withinRadius: false`) on non-finite coordinates or negative radii.
+ */
+export function evaluateGeofence(
+  operatorLat: number,
+  operatorLon: number,
+  stationLat: number,
+  stationLon: number,
+  radiusMeters: number = GEOFENCE_RADIUS_METERS
+): GeofenceCheckResult {
+  const safeRadius = Number.isFinite(radiusMeters) && radiusMeters > 0 ? radiusMeters : GEOFENCE_RADIUS_METERS;
+  const distanceMeters = haversineDistanceMeters(operatorLat, operatorLon, stationLat, stationLon);
+  const withinRadius = Number.isFinite(distanceMeters) && distanceMeters <= safeRadius;
+  return {
+    withinRadius,
+    distanceMeters: Number.isFinite(distanceMeters) ? Math.round(distanceMeters * 10) / 10 : Number.POSITIVE_INFINITY,
+    radiusMeters: safeRadius,
+    requiresOffsiteReason: !withinRadius,
+  };
+}
+
 export function getLiveBoxCoords(
   devices?: Record<string, { lat?: number; lng?: number; lon?: number; name?: string }>,
   activeDeviceId?: string,

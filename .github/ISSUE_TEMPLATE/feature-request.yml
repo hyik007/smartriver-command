@@ -1,0 +1,32 @@
+name: Feature Request / Enhancement
+description: Suggest an improvement to SmartRiver Command's UI, Pure MAX scoring, mock mode, or documentation.
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or Opportunity
+      placeholder: "What operational or developer friction does this solve?"
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution
+      placeholder: "Describe your suggested design, API, or UI change."
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Target Area
+      options:
+        - HQ Dashboard / Worker PWA
+        - Pure MAX Risk Model
+        - Mock Hardware Mode / Self-Hosting
+        - AI Pipeline & Benchmarks
+        - Security & Gateway
+        - Documentation
+    validations:
+      required: true

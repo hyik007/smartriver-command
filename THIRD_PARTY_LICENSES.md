@@ -1,73 +1,65 @@
-# Third-Party Open-Source Licenses & Attributions
+# Third-Party Licenses & Compatibility Audit
 
-SmartRiver Command itself is licensed under its own Proprietary License ([`LICENSE`](./LICENSE)).  
-This project is built on top of the open-source libraries, AI frameworks, cloud platforms, map datasets, and fonts listed below. Each third-party component remains subject to its own respective license.
+SmartRiver Command itself is governed by a **Proprietary License** ([`LICENSE`](./LICENSE); see [`LICENSE-RATIONALE.md`](./LICENSE-RATIONALE.md) for why this repository does **not** claim permissive OSI open-source reuse).
+
+Every third-party package, AI framework, map dataset, and cloud service used by this project is listed below with its verified license and compatibility obligations.
 
 ---
 
-## 1. Frontend & UI Packages (`package.json`)
+## Critical Compatibility Note: Ultralytics YOLO11n (`AGPL-3.0`)
 
-| Package | Version | Role in SmartRiver Command | License | Upstream |
+The computer-vision scripts in [`ml/smartriver_ai.py`](./ml/smartriver_ai.py) and [`ml/train_smartriver_ml.py`](./ml/train_smartriver_ml.py) import `ultralytics` (YOLO11n), which is dual-licensed by Ultralytics under **GNU AGPL-3.0** and a paid **Ultralytics Enterprise License**.
+
+**What this means legally and architecturally:**
+- **Academic & non-commercial research:** Permitted under AGPL-3.0 when corresponding source code of the AGPL-covered service is made available in compliance with AGPL-3.0 terms.
+- **Process boundary:** The React/TypeScript web app (`src/`), Vercel gateway (`api/`), and unit test suite (`tests/`) use **only permissive licenses** (`MIT`, `Apache-2.0`, `BSD-2/3-Clause`, `ISC`) and never import `ultralytics` directly; they communicate with the edge inference server strictly over HTTP/JSON and MJPEG streams.
+- **Commercial deployment requirement:** Before any closed-source commercial or municipal deployment of SmartRiver Command, operators **must** either:
+  1. Obtain an official **Ultralytics Enterprise License**, **or**
+  2. Comply fully with **AGPL-3.0** network-disclosure obligations for the Python inference service, **or**
+  3. Swap the `ml/` detector to a permissively licensed **Apache-2.0** alternative (e.g., **RT-DETR** / **ONNX Runtime**).
+- **No false claims:** Because of both the proprietary root [`LICENSE`](./LICENSE) and the `AGPL-3.0` detector in `ml/`, this repository explicitly does **not** advertise permissive open-source redistribution.
+
+---
+
+## 1. Frontend & Tooling Packages (`package.json` — All Permissive)
+
+| Package | Version | Role | Verified License | Compatible with Permissive Web Build? |
 |---|---|---|---|---|
-| `react` & `react-dom` | `19.1.0` | Core UI runtime for HQ Dashboard, Worker PWA, `/demo`, and `/keygen` | **MIT** | https://github.com/facebook/react |
-| `@supabase/supabase-js` | `2.120.0` | PostgreSQL client, Realtime subscriptions, Auth & Evidence Storage | **MIT** | https://github.com/supabase/supabase-js |
-| `liquid-glass-react` | `^1.1.1` | Apple Liquid Glass SVG refraction & specular effects on `/keygen` | **MIT** | https://github.com/rdev/liquid-glass-react |
-| `glisse` | `^1.0.2` | Liquid Glass segmented controls & mobile navigation tab bars | **MIT** | https://www.npmjs.com/package/glisse |
-| `leaflet` | `^1.9.4` | Interactive GIS river map & 100 m Haversine geofence circle | **BSD-2-Clause** | https://github.com/Leaflet/Leaflet |
-| `recharts` | `^2.15.3` | Historical sensor telemetry charts & risk trends | **MIT** | https://github.com/recharts/recharts |
-| `lucide-react` | `^0.511.0` | Vector UI iconography across HQ & Worker views | **ISC** | https://github.com/lucide-icons/lucide |
-| `tailwindcss` & `@tailwindcss/vite` | `^4.1.8` | Utility-first styling & responsive design tokens | **MIT** | https://github.com/tailwindlabs/tailwindcss |
-| `vite` | `^6.3.5` | Multi-entry bundler (`index.html` + `keygen.html`) & code-splitting | **MIT** | https://github.com/vitejs/vite |
-| `typescript` | `~5.8.3` | Static type checking across client, Pure MAX engine, and gateway | **Apache-2.0** | https://github.com/microsoft/TypeScript |
+| `react` & `react-dom` | `19.1.0` | UI runtime (HQ, Worker PWA, `/demo`, `/keygen`) | **MIT** | Yes |
+| `@supabase/supabase-js` | `2.120.0` | PostgreSQL client, Realtime, Auth & Storage | **MIT** | Yes |
+| `liquid-glass-react` | `^1.1.1` | SVG refraction & specular effects on `/keygen` | **MIT** | Yes |
+| `glisse` | `^1.0.2` | Segmented controls & mobile tab bars | **MIT** | Yes |
+| `leaflet` | `^1.9.4` | Interactive GIS river map & 100 m geofence | **BSD-2-Clause** | Yes |
+| `recharts` | `^2.15.3` | Historical sensor telemetry charts | **MIT** | Yes |
+| `lucide-react` | `^0.511.0` | Vector UI iconography | **ISC** | Yes |
+| `tailwindcss` & `@tailwindcss/vite` | `^4.1.8` | Utility CSS & build plugin | **MIT** | Yes |
+| `vite` | `^6.3.5` | Multi-entry bundler & dev server | **MIT** | Yes |
+| `typescript` | `~5.8.3` | Static type checking | **Apache-2.0** | Yes |
 
 ---
 
-## 2. AI, Computer Vision & Edge Server Stack (`ml/` & EC2)
+## 2. AI, Computer Vision & Edge Server (`ml/` & EC2)
 
-| Component | Role in SmartRiver Command | License | Upstream |
+| Component | Role | Verified License | Copyleft / Commercial Obligation |
 |---|---|---|---|
-| **Ultralytics YOLO11n** (`ultralytics`) | River-tuned object detection (`person`, `floating_debris`, `boat_vessel`) | **AGPL-3.0** *(academic/research use; commercial enterprise license required for closed commercial redistribution)* | https://github.com/ultralytics/ultralytics |
-| **PyTorch** (`torch`) | Neural network inference & model training runtime | **BSD-3-Clause** | https://github.com/pytorch/pytorch |
-| **OpenCV** (`opencv-python`) | RTSP frame decoding, CIE-Lab water-color analysis, Laplacian/Canny tamper detection | **Apache-2.0** | https://github.com/opencv/opencv |
-| **NumPy** (`numpy`) | Vectorized pixel-space ΔE and statistical baseline computation | **BSD-3-Clause** | https://github.com/numpy/numpy |
-| **Flask** | Edge REST API, MJPEG `/video_feed` streamer & persistent gate state store | **BSD-3-Clause** | https://github.com/pallets/flask |
+| **Ultralytics YOLO11n** (`ultralytics`) | River object detection (`person`, `floating_debris`, `boat_vessel`) | **AGPL-3.0** | **Strong network copyleft** — requires AGPL-3.0 compliance, Enterprise License, or Apache-2.0 replacement for closed commercial use |
+| **PyTorch** (`torch`) | Neural network training & inference | **BSD-3-Clause** | Permissive (retain copyright notice) |
+| **OpenCV** (`opencv-python`) | RTSP decoding, CIE-Lab water analysis, Laplacian/Canny tamper check | **Apache-2.0** | Permissive (retain LICENSE & NOTICE) |
+| **NumPy** (`numpy`) | Array & ΔE distance calculations | **BSD-3-Clause** | Permissive (retain copyright notice) |
+| **Flask** | Edge REST API, `/video_feed` streamer & persistent gate state | **BSD-3-Clause** | Permissive (retain copyright notice) |
 
 ---
 
-## 3. Cloud Infrastructure, Database & Networking
+## 3. Infrastructure, Firmware, Maps & External APIs
 
-| Platform / Component | Role in SmartRiver Command | License / Terms | Upstream |
+| Resource | Role | License / Terms | Notes |
 |---|---|---|---|
-| **Supabase** | Managed PostgreSQL 17.1 (8 tables + RLS), Realtime & Storage | **Apache-2.0** (platform) / **PostgreSQL License** (DB) | https://github.com/supabase/supabase |
-| **Vercel** | Global CDN, Serverless HTTPS Proxy (`api/gateway.ts`) & Secrets | Vercel Platform Terms | https://vercel.com |
-| **Tailscale** | Private WireGuard mesh tunnel linking 4G RTSP camera to EC2 | **BSD-3-Clause** (open-source client) | https://github.com/tailscale/tailscale |
-| **AWS EC2 (Ubuntu)** | Cloud compute host for live YOLO11n + Flask edge backend | AWS Customer Agreement / Ubuntu Licenses | https://aws.amazon.com |
-
----
-
-## 4. Embedded Hardware Firmware (`NODE-01`)
-
-| Library / SDK | Role in SmartRiver Command | License | Upstream |
-|---|---|---|---|
-| **Arduino Core for ESP32 (Espressif)** | Firmware runtime on `ESP32S-CP2102` (2-second telemetry POST loop) | **LGPL-2.1** | https://github.com/espressif/arduino-esp32 |
-| **Adafruit DHT Sensor Library** | Reading temperature & humidity from DHT11 on GPIO 4 | **MIT** | https://github.com/adafruit/DHT-sensor-library |
-
----
-
-## 5. Map Data, External APIs, Typography & Icons
-
-| Resource | Role in SmartRiver Command | License / Attribution |
-|---|---|---|
-| **OpenStreetMap & Nominatim** | Street map tiles & reverse geocoding for river station coordinates | **ODbL 1.0** — `© OpenStreetMap contributors` |
-| **Esri World Imagery** | Satellite basemap option in GIS River Map | Esri ArcGIS Online Attribution / Master License |
-| **Open-Meteo Air Quality API** | Offline fallback regional PM2.5 / PM10 / EPA AQI haze lookup | **CC BY 4.0** (non-commercial / academic) |
-| **Plus Jakarta Sans** & **JetBrains Mono** | UI display & monospace telemetry/code typography via Google Fonts | **SIL Open Font License 1.1 (OFL-1.1)** |
-| **UN SDG Icons** | Sustainability alignment visual badges in documentation | United Nations SDG Communication Guidelines |
-
----
-
-## Compliance Notice
-
-- All third-party trademarks, logos, and copyrights belong to their respective owners.
-- Full license texts for all npm dependencies are preserved in `node_modules/*/LICENSE` during installation and builds.
-- For commercial deployment of SmartRiver Command, review the **Ultralytics AGPL-3.0 / Enterprise** terms and **Open-Meteo Commercial API** terms alongside the SmartRiver Command proprietary license ([`LICENSE`](./LICENSE)).
+| **Supabase / PostgreSQL 17.1** | Managed Postgres, RLS, Realtime & Storage | **Apache-2.0** / **PostgreSQL License** | Self-hostable via open-source Supabase or standard PostgreSQL |
+| **Tailscale** | Private WireGuard VPN tunnel for 4G RTSP | **BSD-3-Clause** (client) | Can be replaced with self-hosted WireGuard / Headscale |
+| **Arduino Core for ESP32** | Firmware runtime on `ESP32S-CP2102` | **LGPL-2.1** | Standard Espressif ESP32 SDK terms |
+| **Adafruit DHT Library** | DHT11 temperature/humidity driver | **MIT** | Permissive |
+| **OpenStreetMap & Nominatim** | Street tiles & reverse geocoding | **ODbL 1.0** | Attribution required (`© OpenStreetMap contributors`); respect Nominatim usage policy |
+| **Esri World Imagery** | Optional satellite basemap | Esri ArcGIS Online Terms | Attribution required; commercial SLA required for high-volume commercial apps |
+| **Open-Meteo Air Quality API** | Offline fallback PM2.5 / PM10 / AQI | **CC BY 4.0** (non-commercial) | Commercial API plan required for commercial deployment |
+| **Plus Jakarta Sans & JetBrains Mono** | UI & monospace typography | **SIL OFL-1.1** | Permissive font license |
+| **UN SDG Icons** | Sustainability badges in docs | UN SDG Guidelines | Informational / educational alignment use |

@@ -1,0 +1,28 @@
+services:
+  mock-edge:
+    build: .
+    container_name: smartriver-mock-edge
+    command: ["node", "scripts/mock-edge-server.mjs"]
+    environment:
+      HOST: "0.0.0.0"
+      PORT: "8080"
+      MOCK_GATE_ENFORCED: "false"
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+  web:
+    build: .
+    container_name: smartriver-web
+    depends_on:
+      mock-edge:
+        condition: service_healthy
+    environment:
+      VITE_DEV_BACKEND_URL: "http://mock-edge:8080"
+    command: ["npx", "vite", "--host", "0.0.0.0", "--port", "4173"]
+    ports:
+      - "4173:4173"
