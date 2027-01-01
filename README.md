@@ -324,8 +324,10 @@ smartriver-command/
 
 ## Licenses and open-source credits
 
-### Project license
-- **SmartRiver Command:** Proprietary — All Rights Reserved ([`LICENSE`](./LICENSE)). Academic inspection is permitted for Southern University College (`CSIS3003 / CSIS3103`) evaluation; commercial use, redistribution, or re-hosting requires written permission.
+### Project license (strict no-commercial-reuse)
+- **SmartRiver Command:** Proprietary — All Rights Reserved ([`LICENSE`](./LICENSE) · [`NOTICE`](./NOTICE)).
+- **Legal Protection:** Protected under the **Malaysian Copyright Act 1987 (Act 332)**, **Computer Crimes Act 1997 (Act 563)** (for unauthorized system access or activation-gate bypass), and the **Berne Convention** internationally.
+- **Strictly Prohibited Without Signed Commercial License:** Any commercial, municipal, or paid pilot deployment; SaaS re-hosting or white-labeling; copying, public forking, or derivative products; extracting or retraining on the trained AI weights/datasets; or circumventing access controls. Read-only inspection is permitted solely for Southern University College (`CSIS3003 / CSIS3103`) academic grading.
 
 ### Third-party open-source stack
 SmartRiver Command builds on open-source software, AI models, and public datasets. Full versions, upstream links, and attribution notices live in [`THIRD_PARTY_LICENSES.md`](./THIRD_PARTY_LICENSES.md).

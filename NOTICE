@@ -1,0 +1,18 @@
+SmartRiver Command
+Copyright (c) 2026-2027 Law Hong Yik (D250180B) and Tan Chun Kiat (D250184B).
+All Rights Reserved.
+
+PROPRIETARY NOTICE
+This software, hardware schematic set (Rev 5.0), Pure MAX risk scoring engine,
+river-tuned AI pipeline, and accompanying documentation are the proprietary
+intellectual property of Law Hong Yik and Tan Chun Kiat, protected under the
+Copyright Act 1987 of Malaysia (Act 332), the Computer Crimes Act 1997 (Act
+563), and the Berne Convention internationally.
+
+Unauthorized commercial use, SaaS re-hosting, redistribution, model-weight
+extraction, reverse engineering, or bypass of live activation controls is
+strictly prohibited without a prior signed Commercial License Agreement.
+
+- Full proprietary terms:        LICENSE
+- Third-party open-source stack: THIRD_PARTY_LICENSES.md
+- Commercial licensing contact:  Law Hong Yik (+60 10-768 1707)

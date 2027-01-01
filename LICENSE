@@ -1,32 +1,129 @@
-SmartRiver Command — Proprietary License (All Rights Reserved)
+SMARTRIVER COMMAND — PROPRIETARY COMMERCIAL & ACADEMIC EVALUATION LICENSE
+(ALL RIGHTS RESERVED)
 
 Copyright (c) 2026-2027 Law Hong Yik (D250180B) and Tan Chun Kiat (D250184B).
-All rights reserved.
+All Rights Reserved.
 
-1. Ownership
-This repository, including all source code, hardware schematics, AI training
-pipelines, Pure MAX risk scoring implementations, UI components, and
-documentation ("the Software"), is the exclusive intellectual property of
-Law Hong Yik and Tan Chun Kiat.
+IMPORTANT — READ CAREFULLY:
+By accessing, viewing, cloning, downloading, executing, or interacting with any
+part of this repository or its hosted services, you agree to be bound by the
+terms of this License. If you do not agree, you must immediately cease all
+access and delete any copies in your possession.
 
-2. Permitted Academic Review
-Examiners, supervisors, and faculty members of Southern University College
-are granted permission to view, inspect, and evaluate this repository strictly
-for academic grading and verification of CSIS3003 / CSIS3103 Final Year Project
-deliverables.
+--------------------------------------------------------------------------------
+1. EXCLUSIVE INTELLECTUAL PROPERTY OWNERSHIP
+--------------------------------------------------------------------------------
+All rights, title, and interest in and to SmartRiver Command — including,
+without limitation, all frontend/backend/mobile source code, API gateway code,
+Pure MAX risk-scoring algorithms, trained AI model weights (including
+smartriver_yolo11n.pt and river_water_ml.json), training scripts, Rev 5.0
+hardware circuit schematics, enclosure designs, database schemas, UI/UX designs,
+documentation, images, and the "SmartRiver Command" name ("the Protected Work")
+— are and shall remain the sole and exclusive intellectual property of
+Law Hong Yik and Tan Chun Kiat ("the Copyright Holders").
 
-3. Restrictions
-Except for academic evaluation under Section 2, no person or organization may
-copy, modify, redistribute, re-host, sublicense, sell, or deploy any part of
-this Software for commercial or production use without prior written permission
-and an active license from the copyright holders.
+Nothing in this License transfers ownership or grants any implied patent,
+trademark, trade-secret, or commercial exploitation rights.
 
-4. Live Portal Access
-Access to the hosted SmartRiver Command platform
-(https://smartriver-command.vercel.app) requires an active server-issued
-activation code. Unauthorized scraping, probing, or circumvention of access
-controls is strictly prohibited.
+--------------------------------------------------------------------------------
+2. STRICTLY LIMITED ACADEMIC EVALUATION PERMISSION
+--------------------------------------------------------------------------------
+Subject to strict compliance with Sections 3 and 4, authorized examiners,
+supervisors, and academic staff of Southern University College are granted a
+limited, non-exclusive, non-transferable, non-sublicensable, revocable license
+solely to view and inspect the Protected Work for academic grading and
+verification of CSIS3003 / CSIS3103 Final Year Project deliverables.
 
-5. Licensing & Pilot Inquiries
-To request a live evaluation activation code or commercial/municipal pilot
-license, contact Law Hong Yik via WhatsApp at +60 10-768 1707.
+This permission confers NO right to deploy, reuse, fork, redistribute, or
+commercialize any portion of the Protected Work and terminates automatically
+upon completion of academic evaluation or upon notice from the Copyright Holders.
+
+--------------------------------------------------------------------------------
+3. PROHIBITED USES (STRICT NO-COMMERCIAL-REUSE CLAUSE)
+--------------------------------------------------------------------------------
+Without a separate, prior, written Commercial License Agreement signed by the
+Copyright Holders, NO individual, company, institution, contractor, or
+government/municipal agency may directly or indirectly:
+
+  (a) Commercial Exploitation: Use, deploy, sell, lease, sublicense, bundle,
+      white-label, or monetize the Protected Work (in whole or in part) for any
+      commercial, industrial, municipal, government, consulting, or paid pilot
+      purpose;
+  (b) SaaS / Re-Hosting: Host, operate, mirror, or expose the Protected Work as
+      a cloud service, SaaS platform, API, or internal operational monitoring
+      system;
+  (c) Copying & Derivative Works: Copy, reproduce, adapt, translate, modify,
+      fork publicly, or build derivative software, hardware enclosures, or
+      competing monitoring products based on the Protected Work;
+  (d) AI Weights & Dataset Extraction: Extract, fine-tune, distill, benchmark
+      commercially, or feed any part of the source code, datasets, or trained
+      model weights into third-party machine-learning or generative AI systems;
+  (e) Security Circumvention: Reverse engineer, decompile, disassemble, scrape,
+      bypass the server-enforced Activation Gate, share one-time access codes,
+      or probe backend infrastructure without written authorization;
+  (f) Notice Removal: Alter, obscure, or remove any copyright, authorship,
+      license, or proprietary notice in any file or interface.
+
+--------------------------------------------------------------------------------
+4. CONFIDENTIALITY & PRIVATE REPOSITORY OBLIGATIONS
+--------------------------------------------------------------------------------
+Where access to this private repository or an evaluation activation code is
+granted to an individual reviewer or collaborator, all non-public source code,
+architecture details, and credentials constitute Confidential Information.
+Recipients shall not disclose, redistribute, forward, or upload any portion of
+the Protected Work to any third party, public repository, or external platform.
+
+--------------------------------------------------------------------------------
+5. THIRD-PARTY OPEN-SOURCE COMPONENTS
+--------------------------------------------------------------------------------
+The Protected Work integrates third-party open-source packages and datasets
+documented in THIRD_PARTY_LICENSES.md. Those third-party components remain
+governed by their own respective licenses (including MIT, BSD, Apache-2.0, ISC,
+LGPL-2.1, ODbL-1.0, and Ultralytics AGPL-3.0). Nothing in this License restricts
+rights granted to you directly by the upstream authors of those third-party
+components, nor does the inclusion of open-source libraries grant any open-
+source license over the original SmartRiver Command Protected Work.
+
+--------------------------------------------------------------------------------
+6. AUTOMATIC TERMINATION, TAKEDOWN & LEGAL REMEDIES
+--------------------------------------------------------------------------------
+Any breach of this License automatically and immediately terminates all
+permissions granted hereunder, requiring immediate deletion of all copies.
+The Copyright Holders reserve the right to pursue all available civil,
+criminal, and administrative remedies — including immediate DMCA / GitHub /
+hosting takedown notices, injunctive relief, account of profits, and recovery
+of actual, statutory, and punitive damages plus legal costs.
+
+--------------------------------------------------------------------------------
+7. GOVERNING LAW & INTERNATIONAL PROTECTION
+--------------------------------------------------------------------------------
+The Protected Work is protected under:
+  - The Copyright Act 1987 of Malaysia (Act 332);
+  - The Computer Crimes Act 1997 of Malaysia (Act 563) with respect to
+    unauthorized access or circumvention of protected systems; and
+  - The Berne Convention for the Protection of Literary and Artistic Works
+    and applicable international intellectual property treaties.
+
+This License is governed by and construed in accordance with the laws of
+Malaysia, and the parties submit to the exclusive jurisdiction of the courts
+of Malaysia.
+
+--------------------------------------------------------------------------------
+8. DISCLAIMER OF WARRANTY & LIMITATION OF LIABILITY
+--------------------------------------------------------------------------------
+THE PROTECTED WORK IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+OR IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE, OR NON-INFRINGEMENT. IN NO EVENT SHALL THE COPYRIGHT
+HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY ARISING FROM
+UNAUTHORIZED OR AUTHORIZED USE OF THE PROTECTED WORK.
+
+--------------------------------------------------------------------------------
+9. COMMERCIAL LICENSING, MUNICIPAL PILOTS & AUTHORIZED ACCESS
+--------------------------------------------------------------------------------
+To obtain a signed Commercial License, municipal pilot authorization, or an
+official evaluation activation code, contact:
+
+  Copyright Holders: Law Hong Yik & Tan Chun Kiat
+  Direct WhatsApp:   +60 10-768 1707
+  GitHub:            https://github.com/hyik007/smartriver-command
+  Live Portal:       https://smartriver-command.vercel.app
