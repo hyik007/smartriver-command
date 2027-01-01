@@ -76,41 +76,9 @@ SmartRiver Command directly supports **5 United Nations Sustainable Development 
 
 ## 🏗️ System Architecture
 
-```mermaid
-flowchart LR
-    subgraph Edge["Contactless Edge Box (NODE-01)"]
-        S["18V Solar -> PWM -> 12V 7.2Ah SLA"]
-        E["ESP32S-CP2102\n(MQ-2, DHT11, Sharp Dust)"]
-        C["9V 4G RTSP Dome Camera"]
-    end
-
-    subgraph ML["AI Vision Pipeline (AWS EC2 · ml/)"]
-        Y["River-Tuned YOLO11n\n+ CIE-Lab Water Baseline"]
-    end
-
-    subgraph Cloud["Cloud, Risk & Security Layer"]
-        G["Hardened API Gateway\n(Vercel api/gateway.ts)"]
-        DB["Supabase PostgreSQL 17.1\n(8 Tables · RLS · PBKDF2 RBAC)"]
-        R["Risk Index Engine (0-100%)\n+ Tamper Override"]
-        A["CRITICAL Alerts (>=70%)\n+ Snapshot + 100m Dispatch"]
-        H["SHA-256 Audit Chain"]
-    end
-
-    subgraph Client["HQ Dashboard & Mobile PWA (src/)"]
-        UI["React 19 + TypeScript\nLeaflet Map · Recharts · PIN Vault"]
-    end
-
-    S --> E
-    E -->|4G / Wi-Fi| G
-    C -->|4G RTSP| Y
-    Y --> R
-    G --> DB
-    DB --> R
-    R --> A
-    A --> H
-    DB --> UI
-    G --> UI
-```
+<p align="center">
+  <img src="./assets/architecture.svg" alt="SmartRiver Command System Architecture" width="100%" />
+</p>
 
 ### Transparent Risk Index Formula (`0 – 100%`)
 
