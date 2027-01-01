@@ -11,23 +11,23 @@ Detects floating trash, oil slicks, toxic gas, smoke, and camera tampering in re
 
 <p>
   <a href="https://smartriver-command.vercel.app">
-    <img src="https://img.shields.io/badge/Live_App-smartriver--command.vercel.app-0d9488?style=for-the-badge&logo=vercel&logoColor=white" alt="Live App" />
+    <img src="https://img.shields.io/badge/Live_App-Activation_Protected-0d9488?style=for-the-badge&logo=vercel&logoColor=white" alt="Live App (Activation Protected)" />
   </a>
   <a href="https://smartriver-command.vercel.app/demo">
     <img src="https://img.shields.io/badge/Split_Demo-HQ_%2B_Android_Worker-0284c7?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Dual Role Demo" />
   </a>
   <a href="#testing-and-local-setup">
-    <img src="https://img.shields.io/badge/Unit_Tests-18%2F18_Passing-16a34a?style=for-the-badge&logo=node.js&logoColor=white" alt="18/18 Tests Passing" />
+    <img src="https://img.shields.io/badge/Unit_Tests-19%2F19_Passing-16a34a?style=for-the-badge&logo=node.js&logoColor=white" alt="19/19 Tests Passing" />
   </a>
   <a href="#field-results-and-ai-benchmarks">
     <img src="https://img.shields.io/badge/YOLO11n-97.43%25_mAP%4050-4f46e5?style=for-the-badge" alt="YOLO11n 97.43% mAP@50" />
   </a>
   <a href="https://wa.me/60107681707">
-    <img src="https://img.shields.io/badge/WhatsApp-Contact_Team-25D366?style=for-the-badge&logo=whatsapp&logoColor=white" alt="WhatsApp Contact" />
+    <img src="https://img.shields.io/badge/WhatsApp-Request_Code-25D366?style=for-the-badge&logo=whatsapp&logoColor=white" alt="WhatsApp Contact" />
   </a>
 </p>
 
-[Live Portal](https://smartriver-command.vercel.app) · [1-Click Split Demo](https://smartriver-command.vercel.app/demo) · [Pure MAX Risk Model](#pure-max-risk-scoring) · [Field Proof](#field-results-and-ai-benchmarks) · [Architecture](#system-architecture) · [Run Locally](#testing-and-local-setup) · [Contact](#team-and-contact)
+[Live Portal](https://smartriver-command.vercel.app) · [1-Click Split Demo](https://smartriver-command.vercel.app/demo) · [Project Photo Evidence](#project-photo-evidence) · [Pure MAX Risk Model](#pure-max-risk-scoring) · [Benchmarks](#field-results-and-ai-benchmarks) · [Security](#security-and-access-control) · [Architecture](#system-architecture)
 
 </div>
 
@@ -43,11 +43,110 @@ SmartRiver Command mounts everything **above the riverbank with zero water conta
 
 ---
 
-## Live demo (activation protected)
+## Project photo evidence
+
+### 1. Real riverbank hardware & field deployment (`NODE-01`, Rev 5.0)
+
+<table>
+  <tr>
+    <td align="center" width="34%">
+      <img src="./assets/evidence/field-station-sungai-skudai.jpg" alt="Outdoor field deployment on Johor riverbank" width="100%" /><br />
+      <sub><b>Outdoor Field Deployment</b> — Solar station operating off-grid along the riverbank</sub>
+    </td>
+    <td align="center" width="34%">
+      <img src="./assets/evidence/field-solar-camera-closeup.jpg" alt="18V solar panel and 4G RTSP dome camera" width="100%" /><br />
+      <sub><b>18V Solar + 4G Dome Cam</b> — Contactless overhead optical monitoring above water</sub>
+    </td>
+    <td align="center" width="32%">
+      <img src="./assets/evidence/field-enclosure-full-rig.jpg" alt="Full weatherproof IP65 ESP32 pole assembly" height="210" /><br />
+      <sub><b>IP65 Sensor Enclosure</b> — Pole-mounted ESP32, MQ-2, Dust, DHT11 & 12V SLA rig</sub>
+    </td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="./assets/evidence/hardware-circuit-rev5.png" alt="SmartRiver NODE-01 Rev 5.0 Hardware Circuit Schematic" width="100%" /><br />
+  <sub><b>Rev 5.0 Circuit Schematic</b> — 18V solar input, PWM charge controller, 12V 7.2Ah battery, regulated 5V/3.3V rails, ESP32S-CP2102, MQ-2, Sharp GP2Y1014AU0F, and DHT11 (GPIO 4)</sub>
+</p>
+
+### 2. Real two-river live AI detection (same `NODE-01` hardware)
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./assets/evidence/ai-sungai-johor-safe.jpg" alt="Sungai Johor clean baseline 0 percent safe" width="100%" /><br />
+      <sub><b>Sungai Johor (Clean Baseline)</b> — <code>0</code> floating trash, <code>NORMAL</code> water, <b>0% SAFE</b></sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="./assets/evidence/ai-sungai-skudai-elevated.jpg" alt="Sungai Skudai 5 floating trash detected 50 percent elevated" width="100%" /><br />
+      <sub><b>Sungai Skudai (Live Detection)</b> — <code>5</code> floating trash tracked, <b>50% ELEVATED</b> (auto task opened)</sub>
+    </td>
+  </tr>
+</table>
+
+### 3. HQ command dashboard, inventory & GIS geofencing
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./assets/evidence/ui-hq-dashboard.png" alt="HQ Admin Command Dashboard" width="100%" /><br />
+      <sub><b>HQ Admin Overview</b> — Live Pure MAX risk card, sensor modules, AI CCTV stream & open tasks</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="./assets/evidence/ui-hq-inventory.png" alt="HQ Warehouse and Vehicle Toolbox Inventory" width="100%" /><br />
+      <sub><b>Warehouse & Vehicle Toolbox</b> — Separate HQ stock vs. operator spares with High-Wear alerts</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./assets/evidence/ui-hq-gis-map.png" alt="GIS River Map with 100m GPS Geofence" width="100%" /><br />
+      <sub><b>GIS River Map & 100 m Geofence</b> — Live station pin with Haversine check-in boundary</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="./assets/evidence/ui-keygen-liquid-glass.png" alt="Owner-Only Liquid Glass KeyGen Admin PWA" width="100%" /><br />
+      <sub><b>Owner KeyGen PWA (<code>/keygen</code>)</b> — Apple Liquid Glass admin panel for gate ON/OFF & 1x guest codes</sub>
+    </td>
+  </tr>
+</table>
+
+### 4. Android field worker PWA (alerts, evidence & padlock vault)
+
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <img src="./assets/evidence/ui-worker-pwa-live.jpg" alt="Android Field Worker live sensor diagnostics and river feed" height="420" /><br />
+      <sub><b>Live Hardware Diagnostics</b> — Real-time ESP32 module health & mobile river feed</sub>
+    </td>
+    <td align="center" width="34%">
+      <img src="./assets/evidence/ui-worker-pwa-alert.jpg" alt="Android Field Worker critical alert with CCTV snapshot" height="420" /><br />
+      <sub><b>Evidence-Backed Alert</b> — Sensor breakdown & triggering CCTV photo attached to open task</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="./assets/evidence/ui-worker-padlock-vault.png" alt="100m GPS Geofenced Padlock PIN Vault" height="420" /><br />
+      <sub><b>100 m GPS Padlock Vault</b> — Reveals physical box PIN for 60 s only when on-site</sub>
+    </td>
+  </tr>
+</table>
+
+---
+
+## Live demo & access control
 
 - **Main Portal:** [https://smartriver-command.vercel.app](https://smartriver-command.vercel.app)
 - **1-Click Dual-Role Demo:** [https://smartriver-command.vercel.app/demo](https://smartriver-command.vercel.app/demo) — opens the Chrome Desktop HQ Admin dashboard on the left and the Android Field Worker PWA on the right in isolated live sessions, with zero-reload switching between Split View, HQ Chrome, and Android Worker.
-- **Activation Code Required:** Both the live portal and all backend proxy APIs (`/api/sensors`, `/api/rbac`, `/video_feed`, evidence images) are protected by a server-enforced HMAC activation gate. To request a guest demo code, message **Law Hong Yik on WhatsApp at [+60 10-768 1707](https://wa.me/60107681707)**.
+- **Activation Code Required:** Both the live portal and all backend proxy APIs (`/api/sensors`, `/api/rbac`, `/video_feed`, evidence images) are protected by a server-enforced HMAC activation gate. To request a one-time demo code, message **Law Hong Yik on WhatsApp at [+60 10-768 1707](https://wa.me/60107681707)**.
+
+---
+
+## Security and access control
+
+SmartRiver Command uses a multi-layer defense model verified against live penetration tests:
+
+- **Private Repository & Scrubbed Endpoints:** Source code stays private; zero hardcoded server IPs, Supabase keys, or secrets exist in client files.
+- **Direct Backend IP Lock (`403 Forbidden`):** The AWS EC2 Flask API rejects all direct external traffic unless it presents the 256-bit `X-Gateway-Key` shared exclusively with the Vercel HTTPS proxy (while keeping physical ESP32 `POST /api/sensors` hardware telemetry operational).
+- **Persistent Server-Side Activation Gate:** Unauthenticated visitors receive `HTTP 401` on every data/video route and only download the `8.7 kB` gate shell (`App.tsx` is lazy-loaded only after activation, with `sourcemap: false`).
+- **Cryptographic 1-Time Codes & Brute-Force Lockout:** Guest passes are signed with 12-character (`48-bit`) HMAC-SHA256 tokens, single-use burns persist to disk on EC2, and repeated wrong guesses trigger a persistent 15-minute `HTTP 429` IP lockout after 5 failed attempts.
+- **Owner KeyGen PWA (`/keygen`):** Installable owner-only control panel with a live **Portal Activation Gate ON / OFF** master switch, **Revoke All Guests** emergency kill-switch, and per-code revocation.
 
 ---
 
@@ -56,7 +155,7 @@ SmartRiver Command mounts everything **above the riverbank with zero water conta
 ### 1. Contactless riverbank hardware (`NODE-01`, Rev 5.0)
 - **Power:** 18V solar panel, PWM charge controller, 12V 7.2Ah SLA battery, and regulated 5V/3.3V rails (off-grid operation).
 - **Sensors:** `ESP32S-CP2102` polling an **MQ-2** combustible/VOC gas sensor, **Sharp GP2Y1014AU0F** RC-filtered optical dust sensor, and **DHT11** temperature/humidity sensor (3.3V, data on GPIO 4) every 2 seconds over 4G/Wi-Fi.
-- **Vision & Security:** Weatherproof 4G RTSP dome camera routed through a Tailscale WireGuard tunnel (no 4G CGNAT port-forwarding hacks), plus a physical combination padlock (`PART-LOCK`) tied to the app's geofenced Padlock Vault.
+- **Vision & Security:** Weatherproof 4G RTSP dome camera routed through a private Tailscale WireGuard tunnel (no 4G CGNAT port-forwarding hacks), plus a physical combination padlock (`PART-LOCK`) tied to the app's geofenced Padlock Vault.
 
 ### 2. River-tuned AI engine (`ml/`)
 - **Object detection:** Ultralytics **YOLO11n** (`5.44 MB` weights) trained on `456` riverbank frames (`971` boxes) and `175` hard-negative clean-water reflection frames across 3 classes (`person`, `floating_debris`, `boat_vessel`), paired with a 3-frame temporal tracker (`min_hits = 3`) so passing ripples and cloud glare get ignored.
@@ -103,6 +202,19 @@ This operator mirrors **DOE Malaysia's API / IPU**, the **U.S. EPA AQI (EPA-403/
 
 ## Field results and AI benchmarks
 
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./assets/evidence/bench-pr-curve.png" alt="YOLO11n Precision-Recall Curve 97.43 percent mAP50" width="100%" /><br />
+      <sub><b>YOLO11n Precision-Recall Curve</b> — <code>97.43%</code> mAP@50 (<code>person 99.5%</code>, <code>floating_debris 95.3%</code>)</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="./assets/evidence/bench-uat-scores.png" alt="UAT Scores by Role HQ Admin vs Field Operator" width="100%" /><br />
+      <sub><b>User Acceptance Testing (N = 10)</b> — Overall <code>3.85 / 5</code> across 4 HQ Admins & 6 Operators</sub>
+    </td>
+  </tr>
+</table>
+
 ### Two-river field comparison (same `NODE-01` box)
 
 | Field Site | DOE River Context | Live AI Detection | Telemetry & Pure MAX Output |
@@ -117,24 +229,29 @@ This operator mirrors **DOE Malaysia's API / IPU**, the **U.S. EPA AQI (EPA-403/
 | **YOLO11n Validation** | **`97.43%` mAP@50** (`80.04%` mAP@50–95) | `94.50%` precision, `96.92%` recall (`person 99.5%`, `floating_debris 95.3%`) |
 | **Clean-Water False Murky Rate** | **`0.0%`** (`0 / 24` unseen clean frames) | Down from `1` false murky and `6` false positives on legacy baseline |
 | **Inference Speed** | **`28.28 ms/frame`** (GPU) / `~272 ms` (EC2 CPU) | `~35 FPS` on GPU, `~3.7 FPS` live on CPU-only AWS EC2 |
-| **Automated Code Tests** | **`18 / 18` passing** (7 test suites) | Activation Gate, Pure MAX, 100 m GPS, Padlock PIN, Gateway security, Reports, Mobile nav |
+| **Automated Code Tests** | **`19 / 19` passing** (7 test suites) | Activation Gate, Pure MAX, 100 m GPS, Padlock PIN, Gateway security, Reports, Mobile nav |
 | **User Acceptance Testing** | **`3.85 / 5`** (`N = 10`: 4 HQ, 6 Operators) | Highest: UI Clarity (`4.4`) & Monitoring (`4.2`); lowest: Inventory (`3.5`) |
 
 ---
 
-## System architecture
+## System architecture & database schema
 
 <p align="center">
   <img src="./assets/architecture.svg" alt="SmartRiver Command System Architecture" width="100%" />
 </p>
 
+<p align="center">
+  <img src="./assets/evidence/db-erd-8tables.png" alt="SmartRiver 8-Table Supabase PostgreSQL ERD" width="100%" /><br />
+  <sub><b>8-Table PostgreSQL 17.1 Schema</b> — <code>sensor_nodes</code>, <code>station_telemetry</code>, <code>work_orders</code>, <code>daily_rondas</code>, <code>operators</code>, <code>audit_ledger</code>, <code>inventory_items</code>, and <code>worker_toolbox_items</code></sub>
+</p>
+
 | Layer | Stack | Role |
 |---|---|---|
 | **Edge Box** | ESP32S-CP2102, MQ-2, DHT11, Sharp GP2Y1014AU0F, 4G RTSP camera, 18V solar + 12V SLA | Above-bank sensing and video over 4G/Wi-Fi |
-| **Tunnel & AI Server** | Tailscale WireGuard + AWS EC2 Flask + OpenCV + Ultralytics YOLO11n | Live inference, CIE-Lab water scoring, Pure MAX engine, snapshot capture |
-| **API Gateway** | Vercel Serverless Edge Proxy ([`api/gateway.ts`](./api/gateway.ts)) | HTTPS termination, strict route allowlist, payload caps, OWASP/HSTS headers, offline fallback |
-| **Database & Auth** | Supabase PostgreSQL 17.1 (8 tables + RLS), PBKDF2 + Bearer tokens | Stores `sensor_nodes`, `station_telemetry`, `work_orders`, `daily_rondas`, `inventory_items`, `worker_toolbox_items`, `operators`, `audit_ledger` |
-| **Client Apps** | React 19, TypeScript, Vite, Tailwind CSS, Leaflet, Recharts, `sw.js` | HQ Desktop Dashboard, installable Android PWA, and `/demo` dual-view stage |
+| **Tunnel & AI Server** | Tailscale WireGuard + AWS EC2 Flask + OpenCV + Ultralytics YOLO11n | Live inference, CIE-Lab water scoring, Pure MAX engine, persistent gate state |
+| **API Gateway** | Vercel Serverless Edge Proxy ([`api/gateway.ts`](./api/gateway.ts)) | HTTPS termination, `X-Gateway-Key` signing, HMAC activation gate, OWASP/HSTS headers |
+| **Database & Auth** | Supabase PostgreSQL 17.1 (8 tables + RLS), PBKDF2 + Bearer tokens | Stores telemetry, work orders, rondas, warehouse/toolbox inventory, and SHA-256 audit chain |
+| **Client Apps** | React 19, TypeScript, Vite, Tailwind CSS, Leaflet, Recharts, `liquid-glass-react` | HQ Desktop Dashboard, installable Android PWA, `/demo` split stage, and `/keygen` admin PWA |
 
 ---
 
@@ -165,8 +282,6 @@ This operator mirrors **DOE Malaysia's API / IPU**, the **U.S. EPA AQI (EPA-403/
 ## Testing and local setup
 
 ```bash
-git clone https://github.com/hyik007/smartriver-command.git
-cd smartriver-command
 npm install
 npm run dev
 ```
@@ -174,7 +289,7 @@ npm run dev
 Run the automated test suite and production build:
 
 ```bash
-# Run all 7 Node.js test suites (18/18 passing)
+# Run all 7 Node.js test suites (19/19 passing)
 node --experimental-strip-types --test tests/*.test.mjs
 
 # Type-check and build production bundle
@@ -185,14 +300,14 @@ npm run build
 
 ```text
 smartriver-command/
-├── api/          # Vercel allowlisted HTTPS gateway + OWASP headers (api/gateway.ts)
-├── src/          # React 19 + TypeScript HQ Dashboard, Worker PWA, DualDemoView, Pure MAX engine
-├── public/       # PWA manifest, Service Worker (sw.js), icons
-├── tests/        # 6 Node.js test suites (15/15 passing)
+├── api/          # Vercel allowlisted HTTPS gateway, HMAC activation gate & KeyGen endpoints
+├── src/          # React 19 + TypeScript HQ Dashboard, Worker PWA, DualDemoView, KeyGen PWA
+├── public/       # PWA manifests, Service Worker (sw.js), icons
+├── tests/        # 7 Node.js test suites (19/19 passing)
 ├── ml/           # YOLO11n training, inference, and CIE-Lab water calibration scripts
 ├── android/      # Android WebView wrapper project
 ├── scripts/      # Operational and Supabase sync helpers
-├── assets/       # Hero banner, architecture diagram, UN SDG icons
+├── assets/       # Hero banner, architecture diagram, UN SDG icons & 16 real evidence photos
 └── docs/         # Specs and design documentation
 ```
 

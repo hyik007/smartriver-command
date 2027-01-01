@@ -519,7 +519,7 @@ function buildSensorsFallbackResponse(): Response {
           name: 'Sg. Tiram • Ulu Tiram Sector',
           lat: 1.6005,
           lng: 103.8185,
-          rtsp_url: 'rtsp://***:***@100.85.159.51:554/stream2',
+          rtsp_url: 'rtsp://***:***@tailscale-camera.internal:554/stream2',
           sensors: {
             temperature: 28.0,
             humidity: 82.0,
@@ -536,7 +536,7 @@ function buildSensorsFallbackResponse(): Response {
           name: 'Sg. Tiram Upstream Beacon',
           lat: 1.6042,
           lng: 103.8155,
-          rtsp_url: 'rtsp://***:***@100.85.159.51:554/stream2',
+          rtsp_url: 'rtsp://***:***@tailscale-camera.internal:554/stream2',
           sensors: {
             temperature: 27.9,
             humidity: 75.0,
@@ -553,7 +553,7 @@ function buildSensorsFallbackResponse(): Response {
           name: 'Sg. Tiram Downstream Gate',
           lat: 1.596,
           lng: 103.8225,
-          rtsp_url: 'rtsp://***:***@100.85.159.51:554/stream2',
+          rtsp_url: 'rtsp://***:***@tailscale-camera.internal:554/stream2',
           sensors: {
             temperature: 29.1,
             humidity: 70.0,
@@ -577,12 +577,12 @@ function buildSensorsFallbackResponse(): Response {
         latest_face: null,
         detected_targets: [],
         stream_online: false,
-        active_rtsp: 'rtsp://***:***@100.85.159.51:554/stream2',
+        active_rtsp: 'rtsp://***:***@tailscale-camera.internal:554/stream2',
       },
       deep_reasoning: {
         confidence: 95,
         predictive_forecast: 'EC2 edge link unavailable. Telemetry resumes automatically when server reconnects.',
-        recommended_sop: 'Verify EC2 process health on 54.169.219.227:8080.',
+        recommended_sop: 'Verify private EC2 edge server health and Tailscale link.',
         spatial_graph: 'Awaiting optical feed connection.',
         visual_scene: 'Edge gateway offline fallback active.',
       },

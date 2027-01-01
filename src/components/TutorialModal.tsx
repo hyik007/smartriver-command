@@ -276,7 +276,7 @@ export const TutorialModal: React.FC<TutorialModalProps> = ({
       badge: 'Welcome · Central Command',
       title: `Welcome to SmartRiver HQ, ${userName}`,
       subtitle:
-        'Your unified command console syncs live between Vercel HTTPS and your EC2 edge server (`54.169.219.227:8080`).',
+        'Your unified command console syncs live between the protected Vercel HTTPS gateway and your private EC2 edge AI engine.',
       body: (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
           <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">

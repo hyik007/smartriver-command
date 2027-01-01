@@ -190,7 +190,7 @@ export const AdminTab: React.FC<AdminTabProps> = ({
         action: 'add_camera',
         node_id: newNodeId.trim().toUpperCase(),
         name: newNodeName.trim(),
-        rtsp_url: newNodeRtsp.trim() || 'rtsp://100.85.159.51:554/stream2',
+        rtsp_url: newNodeRtsp.trim() || 'rtsp://tailscale-camera.internal:554/stream2',
         lat: Number(newNodeLat) || SUNGAI_TIRAM_BOX.lat,
         lon: Number(newNodeLon) || SUNGAI_TIRAM_BOX.lon,
       });

@@ -32,7 +32,7 @@ public class BackgroundService extends Service {
     private static final String KEY_AUTH_UID = "auth_uid";
 
     private static final String RBAC_VERCEL = "https://smartriver-command.vercel.app/api/rbac";
-    private static final String RBAC_EC2 = "http://54.169.219.227:8080/api/rbac";
+    private static final String RBAC_EC2 = "https://smartriver-command.vercel.app/api/rbac";
 
     private volatile boolean running = false;
     private Thread workerThread;

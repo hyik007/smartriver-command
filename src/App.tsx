@@ -72,7 +72,7 @@ const INITIAL_SENSORS: SensorsResponse = {
       name: 'Sg. Tiram • Ulu Tiram Sector',
       lat: 1.6005,
       lng: 103.8185,
-      rtsp_url: 'rtsp://•••:•••@100.85.159.51:554/stream2',
+      rtsp_url: 'rtsp://•••:•••@tailscale-camera.internal:554/stream2',
       sensors: {
         temperature: 28.0,
         humidity: 82,

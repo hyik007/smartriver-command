@@ -54,7 +54,7 @@ import java.util.List;
 public class MainActivity extends Activity {
 
     public static final String URL_VERCEL = "https://smartriver-command.vercel.app/?client=apk_v44";
-    public static final String URL_EC2 = "http://54.169.219.227:8080/?client=apk_v44";
+    public static final String URL_EC2 = "https://smartriver-command.vercel.app/?client=apk_v44";
     private static final String PREFS_NAME = "smartriver_apk_prefs";
     private static final String KEY_SERVER_MODE = "server_mode";
     private static final String KEY_PENDING_CAMERA_FILE = "pending_camera_file";
@@ -404,7 +404,7 @@ public class MainActivity extends Activity {
         });
         errorOverlay.addView(vercelBtn);
 
-        Button ec2Btn = makeActionButton("Use EC2 Direct (54.169.219.227)", "#1E293B");
+        Button ec2Btn = makeActionButton("Reconnect Protected Gateway (HTTPS)", "#1E293B");
         ec2Btn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {

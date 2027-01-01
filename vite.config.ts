@@ -16,15 +16,15 @@ export default defineConfig({
   },
   server: {
     proxy: {
-      '/api': 'http://54.169.219.227:8080',
-      '/video_feed': 'http://54.169.219.227:8080',
-      '/static': 'http://54.169.219.227:8080',
-      '/SmartRiver.apk': 'http://54.169.219.227:8080',
-      '/download_standalone_app': 'http://54.169.219.227:8080',
-      '/manifest.json': 'http://54.169.219.227:8080',
-      '/app_icon_192.png': 'http://54.169.219.227:8080',
-      '/app_icon_512.png': 'http://54.169.219.227:8080',
-      '/sw.js': 'http://54.169.219.227:8080'
+      '/api': process.env.VITE_DEV_BACKEND_URL || 'http://127.0.0.1:8080',
+      '/video_feed': process.env.VITE_DEV_BACKEND_URL || 'http://127.0.0.1:8080',
+      '/static': process.env.VITE_DEV_BACKEND_URL || 'http://127.0.0.1:8080',
+      '/SmartRiver.apk': process.env.VITE_DEV_BACKEND_URL || 'http://127.0.0.1:8080',
+      '/download_standalone_app': process.env.VITE_DEV_BACKEND_URL || 'http://127.0.0.1:8080',
+      '/manifest.json': process.env.VITE_DEV_BACKEND_URL || 'http://127.0.0.1:8080',
+      '/app_icon_192.png': process.env.VITE_DEV_BACKEND_URL || 'http://127.0.0.1:8080',
+      '/app_icon_512.png': process.env.VITE_DEV_BACKEND_URL || 'http://127.0.0.1:8080',
+      '/sw.js': process.env.VITE_DEV_BACKEND_URL || 'http://127.0.0.1:8080'
     }
   }
 })
