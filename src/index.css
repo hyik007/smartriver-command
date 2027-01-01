@@ -210,6 +210,34 @@ html.dark .sr-glass-backdrop {
   animation: sr-banner-in 0.22s ease-out;
 }
 
+@keyframes sr-liquid-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(24px, -18px, 0) scale(1.06);
+  }
+}
+
+@keyframes sr-liquid-float-reverse {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-22px, 20px, 0) scale(1.08);
+  }
+}
+
+.animate-sr-liquid-float {
+  animation: sr-liquid-float 16s ease-in-out infinite;
+}
+
+.animate-sr-liquid-float-reverse {
+  animation: sr-liquid-float-reverse 20s ease-in-out infinite;
+}
+
 @media print {
   body.sr-printing-report {
     background: #fff !important;
