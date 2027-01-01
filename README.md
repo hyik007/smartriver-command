@@ -1,197 +1,214 @@
 <div align="center">
 
-<img src="./assets/hero-banner.svg" alt="SmartRiver Command — Contactless Solar IoT &amp; YOLO11n River Surveillance" width="100%" />
+<img src="./assets/hero-banner.svg" alt="SmartRiver Command — Contactless Solar IoT and YOLO11n River Surveillance" width="100%" />
 
 <br />
 
 # SmartRiver Command
 
-**Contactless solar IoT and YOLO11n river surveillance platform with real-time risk scoring and tamper-evident audit logging.**
+Contactless solar IoT and YOLO11n river monitoring built for Malaysian waterways.  
+Detects floating trash, oil slicks, toxic gas, smoke, and camera tampering in real time, then dispatches field crews with photo proof and safety warnings.
 
 <p>
   <a href="https://smartriver-command.vercel.app">
-    <img src="https://img.shields.io/badge/Live_Portal-smartriver--command.vercel.app-0ea5e9?style=for-the-badge&logo=vercel&logoColor=white" alt="Live Portal" />
+    <img src="https://img.shields.io/badge/Live_App-smartriver--command.vercel.app-0d9488?style=for-the-badge&logo=vercel&logoColor=white" alt="Live App" />
   </a>
-  <a href="#build-verify--deploy">
-    <img src="https://img.shields.io/badge/Tests-13%2F13_Passing-10b981?style=for-the-badge&logo=node.js&logoColor=white" alt="13/13 Tests Passing" />
+  <a href="https://smartriver-command.vercel.app/demo">
+    <img src="https://img.shields.io/badge/Split_Demo-HQ_%2B_Android_Worker-0284c7?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Dual Role Demo" />
   </a>
-  <a href="#system-architecture">
-    <img src="https://img.shields.io/badge/YOLO11n-97.43%25_mAP%4050-6366f1?style=for-the-badge" alt="YOLO11n 97.43% mAP@50" />
+  <a href="#testing-and-local-setup">
+    <img src="https://img.shields.io/badge/Unit_Tests-15%2F15_Passing-16a34a?style=for-the-badge&logo=node.js&logoColor=white" alt="15/15 Tests Passing" />
   </a>
-  <a href="https://smartriver-command.vercel.app">
-    <img src="https://img.shields.io/badge/PWA-Offline_Ready-f59e0b?style=for-the-badge" alt="PWA Offline Ready" />
+  <a href="#field-results-and-ai-benchmarks">
+    <img src="https://img.shields.io/badge/YOLO11n-97.43%25_mAP%4050-4f46e5?style=for-the-badge" alt="YOLO11n 97.43% mAP@50" />
   </a>
   <a href="https://wa.me/60107681707">
     <img src="https://img.shields.io/badge/WhatsApp-Contact_Team-25D366?style=for-the-badge&logo=whatsapp&logoColor=white" alt="WhatsApp Contact" />
   </a>
 </p>
 
-| [Live Demo](https://smartriver-command.vercel.app) | [SDG Impact](#-un-sustainable-development-goals-sdg-alignment) | [Architecture](#-system-architecture) | [ML Pipeline](./ml) | [API Gateway](./api/gateway.ts) | [Tests](./tests) | [Contact](#-contact--support) |
-| :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+[Live Portal](https://smartriver-command.vercel.app) · [1-Click Split Demo](https://smartriver-command.vercel.app/demo) · [Pure MAX Risk Model](#pure-max-risk-scoring) · [Field Proof](#field-results-and-ai-benchmarks) · [Architecture](#system-architecture) · [Run Locally](#testing-and-local-setup) · [Contact](#team-and-contact)
 
 </div>
 
 ---
 
-## Why SmartRiver Command?
+## The problem we built this for
 
-Conventional river monitoring depends on **manual water sampling**—which is slow, infrequent, and misses sudden dumping events—or **submerged probes** that corrode quickly in polluted tropical waterways.
+Manual water sampling in Johor rivers happens too late to stop acute dumping. Submerged probes have a different problem: algae, silt, and acidic runoff foul them within weeks, and crews spend more time cleaning sensors than catching pollution.
 
-**SmartRiver Command** replaces both with a **contactless, solar-powered IoT + computer-vision surveillance platform**:
-- **NODE-01 Edge Box:** Mounted above the waterway, powered by an **18V solar panel → PWM charge controller → 12V 7.2Ah SLA battery**. An **ESP32S-CP2102** reads **MQ-2 gas**, **DHT11 temperature/humidity**, and **RC-filtered Sharp GP2Y1014AU0F optical dust** sensors over 4G/Wi-Fi, paired with a dedicated **9V 4G RTSP dome camera**.
-- **AI Vision Pipeline (`ml/`):** A river-tuned **Ultralytics YOLO11n** model combined with a **CIE-Lab water-colour baseline** running on **AWS EC2**.
-- **HQ Command Dashboard & Field Mobile PWA (`src/`):** **React 19 + TypeScript + Tailwind CSS + Leaflet/OpenStreetMap + Recharts**, backed by **Supabase PostgreSQL 17.1** with Row Level Security, PBKDF2 + Bearer RBAC, **100 m Haversine GPS geofencing**, a **60-second auto-masked Padlock PIN Vault**, **Warehouse-to-Toolbox inventory reconciliation**, and a **tamper-evident SHA-256 audit chain**.
+In late 2025, a burst sand-mining washing pond on Sungai Johor spiked turbidity from roughly 400 NTU to 37,400 NTU and shut down four water treatment plants. Meanwhile, urban tributaries feeding Sungai Skudai (such as Sungai Danga, Sungai Kempas, and Sungai Melana) drop to DOE Class III and IV from sewage, illegal dumping, and floating waste.
 
-**Measured Engineering Outcomes:** `97.43% mAP@50` · `94.50% precision` · `96.92% recall` · `28.28 ms/frame` · `0.0% false-murky rate` · `13/13 automated tests passing`.
+SmartRiver Command mounts everything **above the riverbank with zero water contact**. A solar ESP32 box reads gas, dust, and temperature every 2 seconds while a 4G camera streams video into a river-tuned YOLO11n + CIE-Lab pipeline on AWS EC2. When something spikes, HQ sees the live frame and risk score, and the field operator's Android PWA pops a sensor warning banner and an open task with the CCTV photo attached.
 
 ---
 
-## 🌍 UN Sustainable Development Goals (SDG) Alignment
+## Live demo
 
-SmartRiver Command directly supports **5 United Nations Sustainable Development Goals** by turning reactive water cleanup into continuous, solar-powered, evidence-backed river protection:
+- **Main Portal:** [https://smartriver-command.vercel.app](https://smartriver-command.vercel.app)
+- **1-Click Dual-Role Demo:** [https://smartriver-command.vercel.app/demo](https://smartriver-command.vercel.app/demo) — opens the Chrome Desktop HQ Admin dashboard on the left and the Android Field Worker PWA on the right in isolated live sessions, with zero-reload switching between Split View, HQ Chrome, and Android Worker.
 
-<div align="center">
-  <img src="./assets/sdg/sdg-06.svg" width="128" alt="SDG 6: Clean Water and Sanitation" />
-  &nbsp;
-  <img src="./assets/sdg/sdg-09.svg" width="128" alt="SDG 9: Industry, Innovation and Infrastructure" />
-  &nbsp;
-  <img src="./assets/sdg/sdg-11.svg" width="128" alt="SDG 11: Sustainable Cities and Communities" />
-  &nbsp;
-  <img src="./assets/sdg/sdg-13.svg" width="128" alt="SDG 13: Climate Action" />
-  &nbsp;
-  <img src="./assets/sdg/sdg-14.svg" width="128" alt="SDG 14: Life Below Water" />
-</div>
+---
 
-<br />
+## What the system actually does
 
-| SDG | Target Area | How SmartRiver Command Delivers Measurable Impact |
+### 1. Contactless riverbank hardware (`NODE-01`, Rev 5.0)
+- **Power:** 18V solar panel, PWM charge controller, 12V 7.2Ah SLA battery, and regulated 5V/3.3V rails (off-grid operation).
+- **Sensors:** `ESP32S-CP2102` polling an **MQ-2** combustible/VOC gas sensor, **Sharp GP2Y1014AU0F** RC-filtered optical dust sensor, and **DHT11** temperature/humidity sensor (3.3V, data on GPIO 4) every 2 seconds over 4G/Wi-Fi.
+- **Vision & Security:** Weatherproof 4G RTSP dome camera routed through a Tailscale WireGuard tunnel (no 4G CGNAT port-forwarding hacks), plus a physical combination padlock (`PART-LOCK`) tied to the app's geofenced Padlock Vault.
+
+### 2. River-tuned AI engine (`ml/`)
+- **Object detection:** Ultralytics **YOLO11n** (`5.44 MB` weights) trained on `456` riverbank frames (`971` boxes) and `175` hard-negative clean-water reflection frames across 3 classes (`person`, `floating_debris`, `boat_vessel`), paired with a 3-frame temporal tracker (`min_hits = 3`) so passing ripples and cloud glare get ignored.
+- **Water-colour anomaly ML:** Calibrated on `173` clean-river samples in **CIE-Lab** colour space to detect algae blooms, sediment spikes, and pitch-black oil/sludge (`L* < 55` and 3D `ΔE ≥ 30`).
+- **Camera tamper & scene graph:** Laplacian sharpness + Canny edge-drop check flags covered or smashed lenses after 4 consecutive blank/blurred frames (`100% CRITICAL`), while spatial relations track proximity breaches near the enclosure.
+
+### 3. HQ command dashboard & Android worker PWA (`src/`, `public/`)
+- **Evidence-first work orders:** Auto-dispatched and manual tasks attach the triggering CCTV snapshot and exact sensor readings (`Risk %`, `Gas`, `Dust`, `Temp`, `Water`, `Trash`) directly on open task cards before the worker even accepts the job.
+- **Live worker sensor warnings:** Whenever live telemetry enters Elevated (`40–69%`) or Critical (`70–100%`), the worker's phone displays a top safety banner naming the triggering sensor and PPE advice (for example, respirator / Level-B hazmat guidance before opening `NODE-01`).
+- **100 m Haversine GPS geofence & 60 s Padlock Vault:** Covers real ±5–50 m GPS drift under concrete river bridges while blocking fake off-site check-ins and mock GPS apps. Inside 100 m, workers can reveal the physical box PIN for 60 seconds (with optional HQ 2FA approval).
+- **Warehouse vs. vehicle toolbox inventory:** Tracks HQ Warehouse stock (`43` parts) separately from personal vehicle toolboxes (`24` parts) with High-Wear alerts and automatic deduction during repairs, cutting wasted second trips.
+- **Compliance & tamper-evident logs:** 4-gate task closure (sequential SOP steps, 1–5 live proof photos, resolution note, GPS/off-site reason), a **SHA-256 hash-chained audit ledger**, and a one-click printable **Daily Compliance Report** aligned with **EQA 1974 (Sec 25 & 29)**, **OSHA 1994 (Sec 15 & 24)**, and **ISO 14001 / 45001**.
+
+---
+
+## Pure MAX risk scoring
+
+Instead of adding arbitrary weighted sums (which dilute a single severe hazard when other sensors read zero, a flaw known as *eclipsing*), SmartRiver Command scales all 6 sensors independently from `0` to `100%` and takes the maximum:
+
+```text
+Risk Score = MAX(Trash %, Gas %, Dust %, Water Color %, Heat %, Tamper %)
+```
+
+- **0 – 39% SAFE:** Normal monitoring (`SOP-00`), zero false alarms.
+- **40 – 69% ELEVATED:** Opens a Field Task automatically with CCTV snapshot and sensor snapshot.
+- **70 – 100% CRITICAL:** Audible siren, CCTV capture, SHA-256 audit entry, worker PPE warning, and priority dispatch.
+
+### Single-sensor proof table (all other sensors = 0%)
+
+| Scenario | Sub-Index Input | Pure MAX Output | System Action |
+|---|---|---|---|
+| Floating Trash (10+ items / dense pile) | `s_trash = 100%` | **100% CRITICAL** | Siren + Snapshot + Dispatch |
+| Dark Oil / Black Sludge (`ΔE ≥ 30` across ROI) | `s_water = 100%` | **100% CRITICAL** | Siren + Snapshot + Dispatch |
+| Toxic Gas (`> 1,500 ppm`, baseline `300 ppm`) | `s_gas = 100%` | **100% CRITICAL** | Siren + Snapshot + Dispatch |
+| Optical Dust / Smoke (`≥ 0.50 mg/m³`) | `s_dust = 100%` | **100% CRITICAL** | Siren + Snapshot + Dispatch |
+| Extreme Heat / Fire (`46°C`) | `s_heat = 75%` | **75% CRITICAL** | Siren + Snapshot + Dispatch |
+| Normal Hot Afternoon (`37°C` sun only) | `s_heat = 19%` | **19% SAFE** | No false alarm |
+| Sungai Skudai Field Test (`5` trash, `612 ppm` gas) | `max(50, 26)` | **50% ELEVATED** | Opens Field Task |
+| Camera Tamper / Lens Blocked | `s_tamper = 100%` | **100% CRITICAL** | Instant security alert |
+
+This operator mirrors **DOE Malaysia's API / IPU**, the **U.S. EPA AQI (EPA-403/B-26-003)**, and **NEA Singapore's PSI**, and follows peer-reviewed environmental index literature (**Ott, 1978**; **Smith, 1990** river MIN operator mirrored to 0–100; **Abbasi & Abbasi, 2012**; **Uddin et al., 2021**). The TypeScript implementation lives in [`src/lib/riskScore.ts`](./src/lib/riskScore.ts) and is unit-tested across all 8 cases in [`tests/riskScore.test.mjs`](./tests/riskScore.test.mjs).
+
+---
+
+## Field results and AI benchmarks
+
+### Two-river field comparison (same `NODE-01` box)
+
+| Field Site | DOE River Context | Live AI Detection | Telemetry & Pure MAX Output |
+|---|---|---|---|
+| **Sungai Johor** (Kota Tinggi) | Baseline Class II (`WQI 76.5–92.7`) | `0` floating trash, `NORMAL` water | **0% SAFE** (clean baseline) |
+| **Sungai Skudai** (Johor Bahru) | Borderline Class II–III (tributaries III–IV) | `5` floating trash flagged live | `max(50, 26)` = **50% ELEVATED** (auto task opened) |
+
+### Verified metrics
+
+| Area | Measured Result | Details |
 |---|---|---|
-| **SDG 6** — *Clean Water and Sanitation* | Continuous water-quality & pollution surveillance | Detects surface trash (`97.43% mAP@50`), toxic gas spikes (`MQ-2`), and water-colour anomalies (`0.0% false-murky rate`) without corroding submerged sensors. |
-| **SDG 9** — *Industry, Innovation and Infrastructure* | Resilient, low-maintenance environmental telemetry | Pairs contactless ESP32 edge hardware with AWS EC2 YOLO11n inference, a hardened Vercel API gateway, and a SHA-256 tamper-evident audit chain. |
-| **SDG 11** — *Sustainable Cities and Communities* | Rapid municipal response to waterway hazards | Automatically triggers `>= 70%` CRITICAL alerts with CCTV snapshots and **100 m Haversine geofenced dispatch** to the nearest field operator's mobile PWA. |
-| **SDG 13** — *Climate Action* | Zero-grid renewable monitoring infrastructure | NODE-01 runs off-grid on an **18V solar panel + PWM controller + 12V 7.2Ah SLA battery**, cutting field-inspection vehicle trips and grid power usage. |
-| **SDG 14** — *Life Below Water* | Stopping river plastic & chemical runoff at the source | Catches illegal dumping and floating debris upstream in rivers before pollutants flow downstream into coastal and marine ecosystems. |
+| **YOLO11n Validation** | **`97.43%` mAP@50** (`80.04%` mAP@50–95) | `94.50%` precision, `96.92%` recall (`person 99.5%`, `floating_debris 95.3%`) |
+| **Clean-Water False Murky Rate** | **`0.0%`** (`0 / 24` unseen clean frames) | Down from `1` false murky and `6` false positives on legacy baseline |
+| **Inference Speed** | **`28.28 ms/frame`** (GPU) / `~272 ms` (EC2 CPU) | `~35 FPS` on GPU, `~3.7 FPS` live on CPU-only AWS EC2 |
+| **Automated Code Tests** | **`15 / 15` passing** (6 test suites) | Pure MAX, 100 m GPS, Padlock PIN, Gateway security, Reports, Mobile nav |
+| **User Acceptance Testing** | **`3.85 / 5`** (`N = 10`: 4 HQ, 6 Operators) | Highest: UI Clarity (`4.4`) & Monitoring (`4.2`); lowest: Inventory (`3.5`) |
 
 ---
 
-## 🏗️ System Architecture
+## System architecture
 
 <p align="center">
   <img src="./assets/architecture.svg" alt="SmartRiver Command System Architecture" width="100%" />
 </p>
 
-### Transparent Risk Index Formula (`0 – 100%`)
-
-```text
-Risk (%) = min(100, Trash(max 50) + Gas(max 40) + Dust(max 15) + WaterColor(max 15) + Heat(max 10))
-```
-- **Tamper Protection:** Camera tamper or lens obstruction immediately forces **`Risk = 100% (CRITICAL)`**.
-- **Automated Escalation:** Any reading **`>= 70%`** triggers a **CRITICAL** alert, captures a CCTV snapshot, writes a linked **SHA-256 audit entry**, and dispatches the nearest field operator within the **100 m Haversine geofence**.
-
----
-
-## ⚙️ Technical Highlights
-
-| Layer | Technology | Purpose | Why It Matters |
-|---|---|---|---|
-| **Edge** | ESP32S-CP2102, MQ-2, DHT11, RC-filtered Sharp GP2Y1014AU0F, 9V 4G RTSP dome camera, 18V solar + PWM + 12V 7.2Ah SLA | Contactless river telemetry & live video over 4G/Wi-Fi | Eliminates submerged probe corrosion and operates completely off-grid |
-| **ML** | Ultralytics YOLO11n + CIE-Lab water-colour baseline on AWS EC2 (`ml/`) | Real-time floating trash detection & water-colour scoring | `97.43%` mAP@50, `94.50%` precision, `96.92%` recall, `28.28 ms/frame`, `0.0%` false-murky rate |
-| **Dashboard** | React 19, TypeScript, Tailwind CSS, Leaflet/OpenStreetMap, Recharts (`src/`, `public/`) | HQ surveillance dashboard & installable Mobile PWA | Unified command view for HQ + offline-resilient mobile workflow via `sw.js` |
-| **Database** | Supabase PostgreSQL 17.1 (8-table relational schema) | Stores telemetry, alerts, operators, inventory & audit history | End-to-end operational tracking including Warehouse-to-Toolbox reconciliation |
-| **Security** | Supabase RLS, PBKDF2 + Bearer RBAC, 60s auto-masked Padlock PIN Vault, SHA-256 audit chain, Vercel `api/gateway.ts` | Secures API traffic, field site access & incident evidence | Allowlisted serverless proxy with OWASP headers, payload caps, and verifiable audit logs |
-| **Deployment** | Vercel serverless + PWA (`smartriver-command.vercel.app`) & AWS EC2 (`ml/`) | Serves HQ web portal, hardened gateway & ML inference | Keeps UI delivery fast while isolating real-time video inference |
-| **Testing** | Node native test runner (`node --experimental-strip-types --test tests/*.test.mjs`) | Automated unit verification across 5 test suites | **13/13 passing** with zero external test-framework bloat |
+| Layer | Stack | Role |
+|---|---|---|
+| **Edge Box** | ESP32S-CP2102, MQ-2, DHT11, Sharp GP2Y1014AU0F, 4G RTSP camera, 18V solar + 12V SLA | Above-bank sensing and video over 4G/Wi-Fi |
+| **Tunnel & AI Server** | Tailscale WireGuard + AWS EC2 Flask + OpenCV + Ultralytics YOLO11n | Live inference, CIE-Lab water scoring, Pure MAX engine, snapshot capture |
+| **API Gateway** | Vercel Serverless Edge Proxy ([`api/gateway.ts`](./api/gateway.ts)) | HTTPS termination, strict route allowlist, payload caps, OWASP/HSTS headers, offline fallback |
+| **Database & Auth** | Supabase PostgreSQL 17.1 (8 tables + RLS), PBKDF2 + Bearer tokens | Stores `sensor_nodes`, `station_telemetry`, `work_orders`, `daily_rondas`, `inventory_items`, `worker_toolbox_items`, `operators`, `audit_ledger` |
+| **Client Apps** | React 19, TypeScript, Vite, Tailwind CSS, Leaflet, Recharts, `sw.js` | HQ Desktop Dashboard, installable Android PWA, and `/demo` dual-view stage |
 
 ---
 
-## ✨ What Makes SmartRiver Command Different
+## UN SDG alignment
 
-1. **Zero-corrosion solar hardware:** Replaces fragile submerged probes with an above-water solar ESP32 + 4G RTSP enclosure (`NODE-01`).
-2. **Verified, reproducible ML metrics:** Publishes concrete river-tuned YOLO11n + CIE-Lab performance (`97.43% mAP@50`, `28.28 ms/frame`, `0.0% false-murky rate`) instead of vague claims.
-3. **Tamper-evident SHA-256 audit chain:** Every `>= 70%` CRITICAL incident links its snapshot, telemetry, and dispatch action into a verifiable hash chain.
-4. **Real field-ops workflows built in:** Combines **100 m Haversine geofencing**, a **60-second auto-masked Padlock PIN Vault**, and **Warehouse-to-Toolbox inventory reconciliation**.
-5. **Zero-install Mobile PWA with offline fallback:** Operators open the portal straight from any phone browser with `sw.js` offline support and hardened serverless proxy fallbacks.
+<div align="center">
+  <img src="./assets/sdg/sdg-06.svg" width="112" alt="SDG 6: Clean Water and Sanitation" />
+  &nbsp;
+  <img src="./assets/sdg/sdg-09.svg" width="112" alt="SDG 9: Industry, Innovation and Infrastructure" />
+  &nbsp;
+  <img src="./assets/sdg/sdg-11.svg" width="112" alt="SDG 11: Sustainable Cities and Communities" />
+  &nbsp;
+  <img src="./assets/sdg/sdg-13.svg" width="112" alt="SDG 13: Climate Action" />
+  &nbsp;
+  <img src="./assets/sdg/sdg-14.svg" width="112" alt="SDG 14: Life Below Water" />
+</div>
+
+<br />
+
+- **SDG 6 (Clean Water and Sanitation):** Spots surface trash, oil slicks, and volatile gas spikes without submerged probe fouling.
+- **SDG 9 (Industry, Innovation and Infrastructure):** Low-cost solar ESP32 telemetry paired with hardened cloud APIs and verifiable SHA-256 audit logs.
+- **SDG 11 (Sustainable Cities and Communities):** Cuts urban river incident response time through automated photo-backed dispatch and 100 m GPS check-ins.
+- **SDG 13 (Climate Action):** Runs off-grid on an 18V solar panel and 12V battery, reducing unnecessary patrol vehicle trips.
+- **SDG 14 (Life Below Water):** Catches plastic waste and chemical discharge in inland rivers before it reaches coastal waters.
 
 ---
 
-## ⚡ If You Only Have 30 Seconds
-
-1. Open the live portal: **[https://smartriver-command.vercel.app](https://smartriver-command.vercel.app)**
-2. Click a **CRITICAL Alert (`>= 70%`)** on the Leaflet GIS map or alert feed to inspect the multi-sensor Risk Index breakdown and CCTV snapshot workflow.
-3. Open the **SHA-256 Audit Chain** and **Padlock PIN Vault** panels to see how field dispatch, geofencing, and tamper-evident evidence logging work together.
-
----
-
-## 🚀 Quickstart
+## Testing and local setup
 
 ```bash
 git clone https://github.com/hyik007/smartriver-command.git
 cd smartriver-command
 npm install
 npm run dev
-
-# Run all 5 automated test suites (13/13 passing)
-node --experimental-strip-types --test tests/*.test.mjs
 ```
 
-### Build, Verify & Deploy
+Run the automated test suite and production build:
 
-| Command | What It Does | Expected Result |
-|---|---|---|
-| `npm install` | Installs React 19, TypeScript, Tailwind, Leaflet, Recharts & project dependencies | Clean install (`exit 0`) |
-| `npm run dev` | Launches the local Vite dev server for the HQ Dashboard & PWA | Local portal ready in browser |
-| `npm run build` | Type-checks and builds the production Vercel bundle | Clean production build in `dist/` |
-| `node --experimental-strip-types --test tests/*.test.mjs` | Executes all 5 automated Node.js test suites | **13/13 passing** |
+```bash
+# Run all 6 Node.js test suites (15/15 passing)
+node --experimental-strip-types --test tests/*.test.mjs
 
-### Repository Structure
+# Type-check and build production bundle
+npm run build
+```
+
+### Repository layout
 
 ```text
 smartriver-command/
-├── api/          # Hardened Vercel serverless allowlisted API gateway (api/gateway.ts)
-├── src/          # React 19 + TypeScript HQ Dashboard & Mobile PWA (components, lib, types)
-├── public/       # PWA manifest, Service Worker (sw.js), app icons
-├── tests/        # 5 automated Node.js test suites (13/13 passing)
-├── ml/           # River-tuned YOLO11n training, inference & CIE-Lab water-colour scripts
+├── api/          # Vercel allowlisted HTTPS gateway + OWASP headers (api/gateway.ts)
+├── src/          # React 19 + TypeScript HQ Dashboard, Worker PWA, DualDemoView, Pure MAX engine
+├── public/       # PWA manifest, Service Worker (sw.js), icons
+├── tests/        # 6 Node.js test suites (15/15 passing)
+├── ml/           # YOLO11n training, inference, and CIE-Lab water calibration scripts
 ├── android/      # Android WebView wrapper project
-├── scripts/      # Operational & Supabase sync utilities
-├── assets/       # Hero banner & UN SDG visual assets
-└── docs/         # Architecture specs & project documentation
+├── scripts/      # Operational and Supabase sync helpers
+├── assets/       # Hero banner, architecture diagram, UN SDG icons
+└── docs/         # Specs and design documentation
 ```
 
 ---
 
-## 🤝 Contribution Roadmap
+## Known V1 limits and next steps
 
-Interested in contributing? Here are 5 practical **good first issues**:
-1. **Add MQ-2 calibration guide** — Document baseline warm-up and gas threshold calibration steps for `NODE-01` in `docs/`.
-2. **Document Supabase RLS policies** — Map all 8 PostgreSQL 17.1 tables to their Row Level Security and PBKDF2/Bearer RBAC rules.
-3. **Add Playwright smoke test for alert flow** — Automate opening the dashboard, inspecting a `>= 70%` CRITICAL alert, and verifying audit chain rendering.
-4. **Improve YOLO11n inference benchmark script** — Add a reproducible CLI benchmark helper in `ml/` to verify latency (`ms/frame`) and CIE-Lab output.
-5. **Add Grafana dashboard example** — Contribute an exportable JSON panel template for NODE-01 telemetry and Risk Index trends.
+- **Daytime optical scope:** V1 relies on a standard RGB camera; adding IR or thermal optics is planned for 24-hour visual detection.
+- **Overcast battery autonomy:** Continuous 4G streaming draws steady power; ESP32 deep-sleep and duty-cycled camera wake-up are planned for multi-day monsoon cloud cover.
+- **Mobile spare-part logging:** UAT testers gave Inventory the lowest score (`3.5 / 5`), so adding one-tap common spare-part presets for field operators is next on the UI backlog.
+- **Relative gas sensing:** MQ-2 acts as a fast early-warning VOC/smoke trigger rather than lab-grade gas chromatography, designed to dispatch certified DOE/JAS sampling quickly.
 
 ---
 
-## 📦 Release Notes (`v1.0`)
+## Team and contact
 
-- **Ships in this repo:** React 19 + TypeScript HQ Dashboard & Mobile PWA (`src/`, `public/`), hardened Vercel API gateway (`api/gateway.ts`), river-tuned YOLO11n + CIE-Lab scripts (`ml/`), Android wrapper (`android/`), operational scripts (`scripts/`), and 5 automated test suites (`tests/`).
-- **Verified:** `13/13` automated tests passing; production portal live at [smartriver-command.vercel.app](https://smartriver-command.vercel.app).
-- **Measured ML accuracy:** `97.43% mAP@50`, `94.50% precision`, `96.92% recall`, `28.28 ms/frame`, and `0.0% false-murky rate` on AWS EC2.
-- **Security & operations included:** Supabase PostgreSQL 17.1 8-table schema with RLS, PBKDF2 + Bearer RBAC, 100 m Haversine geofencing, 60s auto-masked Padlock PIN Vault, Warehouse-to-Toolbox reconciliation, and SHA-256 audit chain.
-- **Hardware deployment note:** `NODE-01` solar enclosure (`ESP32S-CP2102`, MQ-2, DHT11, RC-filtered Sharp GP2Y1014AU0F, 9V 4G RTSP dome camera) requires physical assembly and local baseline calibration per river site.
-
----
-
-## 📞 Contact & Support
-
-- **Authors:** Law Hong Yik (`D250180B`, [@hyik007](https://github.com/hyik007)) & Tan Chun Kiat (`D250184B`)
+- **Built by:** Law Hong Yik (`D250180B`, [@hyik007](https://github.com/hyik007)) and Tan Chun Kiat (`D250184B`)
 - **Supervisor:** Ts. So Yong Quay
-- **Institution:** Department of Computer Science, Southern University College (`CSIS3003 / CSIS3103 · 2026C`)
-- **WhatsApp:** **[+60 10-768 1707](https://wa.me/60107681707)** *(For collaboration, deployment, municipal pilots, or research inquiries, WhatsApp is fastest.)*
-
----
-
-If SmartRiver Command is useful for your environmental monitoring, IoT, or computer-vision work, feel free to clone the repository, open an issue, or bookmark it with a star on GitHub.
-
-<div align="center">
-  <sub>SmartRiver Command · Southern University College · WhatsApp: <a href="https://wa.me/60107681707">+60 10-768 1707</a></sub>
-</div>
+- **Programme:** Department of Computer Science, Southern University College (`CSIS3003 / CSIS3103 · 2026C`)
+- **WhatsApp:** [+60 10-768 1707](https://wa.me/60107681707) (pilots, demos, or technical questions)
