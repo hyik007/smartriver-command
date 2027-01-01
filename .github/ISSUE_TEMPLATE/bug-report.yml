@@ -1,0 +1,36 @@
+name: Bug Report
+description: Report an issue with the HQ Dashboard, Android Worker PWA, Pure MAX risk engine, or EC2 AI pipeline.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: component
+    attributes:
+      label: Affected Component
+      options:
+        - HQ Admin Dashboard (Web)
+        - Field Operator PWA / Android APK
+        - Owner KeyGen PWA (/keygen)
+        - Vercel Gateway / Activation Gate (api/gateway.ts)
+        - AWS EC2 AI Engine (YOLO11n / CIE-Lab)
+        - ESP32 Hardware Station (NODE-01)
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      placeholder: "1. Go to...\n2. Click on...\n3. Observe error..."
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs Actual Behavior
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Screenshots / Telemetry / Console Logs
+      placeholder: "Redact any activation codes or internal tokens before pasting."

@@ -1,0 +1,71 @@
+name: CI & Security Audit
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-build:
+    name: Unit Tests, TypeScript & Bundle Guard
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run 7 unit test suites (19 tests)
+        run: node --experimental-strip-types --test tests/*.test.mjs
+
+      - name: Type-check & build production bundles
+        run: npm run build
+
+      - name: Verify lazy-split gate shell & zero source maps
+        run: |
+          if find dist -name '*.map' | grep -q .; then
+            echo "ERROR: Source maps found in dist/!"
+            exit 1
+          fi
+          MAIN_JS=$(ls dist/assets/main-*.js | head -n 1)
+          MAIN_BYTES=$(wc -c < "$MAIN_JS")
+          echo "Gate shell bundle: $MAIN_JS ($MAIN_BYTES bytes)"
+          if [ "$MAIN_BYTES" -gt 25600 ]; then
+            echo "ERROR: Gate shell bundle exceeded 25 KB — check lazy-loading of App.tsx!"
+            exit 1
+          fi
+          echo "Bundle security checks passed."
+
+  security-leak-guard:
+    name: Secret & Hardcoded IP Guardrail
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Scan for private keys, hardcoded server IPs & real activation secrets
+        run: |
+          if git grep -n -E 'BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY|eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9' -- ':!package-lock.json'; then
+            echo "ERROR: Potential private key or JWT secret committed!"
+            exit 1
+          fi
+          if git grep -n -E '54\.169\.219\.227|100\.85\.159\.51' -- ':!package-lock.json' ':!.github/workflows/ci.yml'; then
+            echo "ERROR: Hardcoded internal server IP detected!"
+            exit 1
+          fi
+          if git grep -n -E 'SRC-OWN-[A-Z0-9]{4}-[A-Z0-9]{4}' -- ':!tests/' ':!src/components/KeyGenAdminPwa.tsx' ':!.github/workflows/ci.yml' ':!.env.example'; then
+            echo "ERROR: Possible real Owner activation code detected!"
+            exit 1
+          fi
+          echo "Zero secrets or internal IP leaks found."

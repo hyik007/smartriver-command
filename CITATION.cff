@@ -1,0 +1,33 @@
+cff-version: 1.2.0
+message: "If you reference SmartRiver Command or its Pure MAX river risk model in academic research, please cite it using the metadata below."
+title: "SmartRiver Command: Contactless Solar IoT and YOLO11n River Pollution Surveillance System"
+version: "2.1.0"
+date-released: "2027-01-01"
+type: software
+license: NOASSERTION
+repository-code: "https://github.com/hyik007/smartriver-command"
+url: "https://smartriver-command.vercel.app"
+abstract: >-
+  Contactless above-riverbank solar IoT and YOLO11n computer vision system for
+  real-time Malaysian waterway surveillance. Combines ESP32 gas, optical dust,
+  and thermal sensing with CIE-Lab water discoloration ML, eclipsing-free Pure
+  MAX risk scoring (mirroring DOE Malaysia API/IPU and U.S. EPA AQI), 100 m GPS
+  geofenced padlock security, SHA-256 compliance auditing, and an Apple Liquid
+  Glass owner keygen control panel.
+authors:
+  - family-names: "Law"
+    given-names: "Hong Yik"
+    affiliation: "Department of Computer Science, Southern University College, Johor, Malaysia"
+  - family-names: "Tan"
+    given-names: "Chun Kiat"
+    affiliation: "Department of Computer Science, Southern University College, Johor, Malaysia"
+keywords:
+  - smart-river
+  - contactless-iot
+  - yolo11
+  - pure-max-risk-index
+  - environmental-monitoring
+  - esp32
+  - malaysia-waterways
+  - progressive-web-app
+  - sdg6

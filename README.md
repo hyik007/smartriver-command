@@ -16,8 +16,11 @@ Detects floating trash, oil slicks, toxic gas, smoke, and camera tampering in re
   <a href="https://smartriver-command.vercel.app/demo">
     <img src="https://img.shields.io/badge/Split_Demo-HQ_%2B_Android_Worker-0284c7?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Dual Role Demo" />
   </a>
-  <a href="#testing-and-local-setup">
-    <img src="https://img.shields.io/badge/Unit_Tests-19%2F19_Passing-16a34a?style=for-the-badge&logo=node.js&logoColor=white" alt="19/19 Tests Passing" />
+  <a href="./.github/workflows/ci.yml">
+    <img src="https://img.shields.io/badge/CI_%26_Security-19%2F19_Tests_%2B_Leak_Guard-16a34a?style=for-the-badge&logo=githubactions&logoColor=white" alt="CI & Security 19/19 Tests" />
+  </a>
+  <a href="./CHANGELOG.md">
+    <img src="https://img.shields.io/badge/Release-v2.1.0-0f172a?style=for-the-badge&logo=github&logoColor=white" alt="Release v2.1.0" />
   </a>
   <a href="#field-results-and-ai-benchmarks">
     <img src="https://img.shields.io/badge/YOLO11n-97.43%25_mAP%4050-4f46e5?style=for-the-badge" alt="YOLO11n 97.43% mAP@50" />
@@ -27,7 +30,7 @@ Detects floating trash, oil slicks, toxic gas, smoke, and camera tampering in re
   </a>
 </p>
 
-[Live Portal](https://smartriver-command.vercel.app) · [1-Click Split Demo](https://smartriver-command.vercel.app/demo) · [Project Photo Evidence](#project-photo-evidence) · [Pure MAX Risk Model](#pure-max-risk-scoring) · [Benchmarks](#field-results-and-ai-benchmarks) · [Security](#security-and-access-control) · [Architecture](#system-architecture) · [Licenses](#licenses-and-open-source-credits)
+[Live Portal](https://smartriver-command.vercel.app) · [1-Click Split Demo](https://smartriver-command.vercel.app/demo) · [Photo Evidence](#project-photo-evidence) · [Pure MAX](#pure-max-risk-scoring) · [Benchmarks](#field-results-and-ai-benchmarks) · [Security](./SECURITY.md) · [Changelog](./CHANGELOG.md) · [Licenses](#licenses-and-open-source-credits)
 
 </div>
 
@@ -300,15 +303,23 @@ npm run build
 
 ```text
 smartriver-command/
-├── api/          # Vercel allowlisted HTTPS gateway, HMAC activation gate & KeyGen endpoints
-├── src/          # React 19 + TypeScript HQ Dashboard, Worker PWA, DualDemoView, KeyGen PWA
-├── public/       # PWA manifests, Service Worker (sw.js), icons
-├── tests/        # 7 Node.js test suites (19/19 passing)
-├── ml/           # YOLO11n training, inference, and CIE-Lab water calibration scripts
-├── android/      # Android WebView wrapper project
-├── scripts/      # Operational and Supabase sync helpers
-├── assets/       # Hero banner, architecture diagram, UN SDG icons & 16 real evidence photos
-└── docs/         # Specs and design documentation
+├── .github/                  # GitHub Actions CI + secret-leak guard, issue & PR templates
+├── api/                      # Vercel allowlisted HTTPS gateway, HMAC activation gate & KeyGen endpoints
+├── src/                      # React 19 + TypeScript HQ Dashboard, Worker PWA, DualDemoView, KeyGen PWA
+├── public/                   # PWA manifests, Service Worker (sw.js), icons
+├── tests/                    # 7 Node.js test suites (19/19 passing)
+├── ml/                       # YOLO11n training, inference, and CIE-Lab water calibration scripts
+├── android/                  # Android WebView wrapper project
+├── scripts/                  # Operational and Supabase sync helpers
+├── assets/                   # Hero banner, architecture diagram, UN SDG icons & 16 real evidence photos
+├── docs/                     # Specs and design documentation
+├── .env.example              # Documented environment variable template (zero secrets)
+├── CHANGELOG.md              # Semantic release history (v1.0.0 -> v2.1.0)
+├── CITATION.cff              # Academic APA / BibTeX citation metadata
+├── LICENSE                   # Proprietary No-Commercial-Reuse License (Malaysia Copyright Act 1987)
+├── NOTICE                    # Proprietary copyright notice
+├── SECURITY.md               # Vulnerability disclosure policy & 5-layer defense summary
+└── THIRD_PARTY_LICENSES.md   # Full open-source library, AI model & dataset attributions
 ```
 
 ---

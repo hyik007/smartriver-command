@@ -1,0 +1,44 @@
+name: Request Evaluation Code / Pilot Demo
+description: Request a temporary one-time activation code or discuss a municipal/academic pilot of SmartRiver Command.
+title: "[Access Request] "
+labels: ["access-request"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        SmartRiver Command's live portal (`https://smartriver-command.vercel.app`) is protected by a server-enforced activation gate. Fill out this form (or message Law Hong Yik on WhatsApp at **+60 10-768 1707**) to request a time-limited evaluation pass.
+  - type: input
+    id: requester
+    attributes:
+      label: Name & Organization / Institution
+      placeholder: "e.g., Dr. Lim — Southern University College / MBJB Engineering"
+    validations:
+      required: true
+  - type: dropdown
+    id: purpose
+    attributes:
+      label: Evaluation Purpose
+      options:
+        - FYP Academic Grading / Verification
+        - Municipal / River Agency Pilot Inquiry
+        - Technical / Recruitment Portfolio Review
+        - Commercial Licensing Inquiry
+    validations:
+      required: true
+  - type: dropdown
+    id: duration
+    attributes:
+      label: Requested Session Window
+      options:
+        - 15 minutes (Quick peek)
+        - 1 hour (Full dual-role demo)
+        - 24 hours (Extended review)
+    validations:
+      required: true
+  - type: checkboxes
+    id: terms
+    attributes:
+      label: Licensing & Confidentiality Acknowledgment
+      options:
+        - label: I acknowledge SmartRiver Command is proprietary (All Rights Reserved) and will not copy, scrape, redistribute, or reuse it commercially without a signed license.
+          required: true
