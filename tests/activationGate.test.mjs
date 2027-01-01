@@ -45,8 +45,9 @@ test('signed activation cookies validate cleanly and reject tampered or expired 
   assert.equal(ok.valid, true);
   assert.equal(ok.label, 'OWNER');
 
-  // Tampered signature must fail
-  const tampered = `${ACTIVATION_COOKIE_NAME}=${token.slice(0, -2)}00`;
+  // Tampered signature must fail (always flip last 2 hex chars deterministically)
+  const flippedCookieTail = token.slice(-2) === '00' ? 'ff' : '00';
+  const tampered = `${ACTIVATION_COOKIE_NAME}=${token.slice(0, -2)}${flippedCookieTail}`;
   assert.equal((await verifyActivationCookieHeader(tampered, SAMPLE_SECRET, now + 1000)).valid, false);
 
   // Expired token must fail
@@ -64,8 +65,9 @@ test('generated one-time codes validate once, reject replay, reject tamper, and 
   const gen = await generateSignedOneTimeCode('1h', true, SAMPLE_SECRET, now);
   assert.match(gen.code, /^SRC-Q1H-[0-9A-Z]+-[0-9A-Z]{4}-[0-9A-F]{12}$/);
 
-  // Tampered code must fail
-  const bad = `${gen.code.slice(0, -2)}00`;
+  // Tampered code must fail (always flip last 2 hex chars deterministically)
+  const flippedCodeTail = gen.code.slice(-2) === '00' ? 'FF' : '00';
+  const bad = `${gen.code.slice(0, -2)}${flippedCodeTail}`;
   assert.equal((await verifySignedOneTimeCode(bad, SAMPLE_SECRET, now + 1000, false)).valid, false);
 
   // Expired code (after 10-min redeem window) must fail
