@@ -102,23 +102,19 @@ SmartRiver Command mounts everything **above the riverbank with zero water conta
     </td>
   </tr>
   <tr>
-    <td align="center" width="34%">
+    <td align="center" width="50%" colspan="2">
       <img src="./assets/evidence/field-sungai-johor-jetty-rig.jpg" alt="Sungai Johor Kota Tinggi riverside deployment" width="100%" /><br />
       <sub><b>Sungai Johor (Kota Tinggi)</b> — Live deployment overlooking Johor's raw-water lifeline</sub>
     </td>
-    <td align="center" width="34%">
+    <td align="center" width="50%">
       <img src="./assets/evidence/field-sungai-skudai-landmark.jpg" alt="Sungai Skudai on-site landmark verification" width="100%" /><br />
       <sub><b>Sungai Skudai Site Proof</b> — Verified on-site river testing location in Johor Bahru</sub>
-    </td>
-    <td align="center" width="32%">
-      <img src="./assets/evidence/field-kota-tinggi-bridge-laptop.jpg" alt="Live field telemetry verification on bridge" height="210" /><br />
-      <sub><b>On-Site Telemetry Audit</b> — Live bridge calibration & 4G RTSP stream verification</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="50%" colspan="2">
-      <img src="./assets/evidence/field-operator-mobile-onsite.jpg" alt="Field operator verifying SmartRiver PWA beside solar station" height="260" /><br />
-      <sub><b>End-to-End Field Verification</b> — Operator validating live mobile PWA readings beside active <code>NODE-01</code></sub>
+      <img src="./assets/evidence/field-kota-tinggi-bridge-laptop.jpg" alt="Live field telemetry verification on bridge" height="260" /><br />
+      <sub><b>On-Site Telemetry Audit</b> — Live bridge calibration & 4G RTSP stream verification</sub>
     </td>
     <td align="center" width="50%">
       <img src="./assets/evidence/hardware-physical-padlock.jpg" alt="Physical combination padlock on IP65 enclosure" height="260" /><br />
@@ -387,7 +383,7 @@ smartriver-command/
 ├── ml/                       # YOLO11n training, inference, and CIE-Lab water calibration scripts
 ├── android/                  # Android WebView wrapper project
 ├── scripts/                  # Operational and Supabase sync helpers
-├── assets/                   # Hero banner, architecture diagram, UN SDG icons & 24 real evidence photos
+├── assets/                   # Hero banner, architecture diagram, UN SDG icons & 23 real evidence photos
 ├── docs/                     # Specs and design documentation
 ├── .env.example              # Documented environment variable template (zero secrets)
 ├── CHANGELOG.md              # Semantic release history (v1.0.0 -> v2.1.0)
