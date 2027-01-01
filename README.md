@@ -17,17 +17,53 @@ Detects floating trash, oil slicks, toxic gas, smoke, and camera tampering in re
     <img src="https://img.shields.io/badge/Split_Demo-HQ_%2B_Android_Worker-0284c7?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Dual Role Demo" />
   </a>
   <a href="./.github/workflows/ci.yml">
-    <img src="https://img.shields.io/badge/CI_%26_Security-19%2F19_Tests_%2B_Leak_Guard-16a34a?style=for-the-badge&logo=githubactions&logoColor=white" alt="CI & Security 19/19 Tests" />
+    <img src="https://img.shields.io/badge/CI_%26_Security-19%2F19_Passing-16a34a?style=for-the-badge&logo=githubactions&logoColor=white" alt="CI & Security 19/19 Passing" />
   </a>
-  <a href="./CHANGELOG.md">
-    <img src="https://img.shields.io/badge/Release-v2.1.0-0f172a?style=for-the-badge&logo=github&logoColor=white" alt="Release v2.1.0" />
+  <a href="./SECURITY.md">
+    <img src="https://img.shields.io/badge/Live_Pen--Tests-12%2F12_Verified-059669?style=for-the-badge&logo=securityscorecard&logoColor=white" alt="12/12 Pen-Tests Verified" />
   </a>
-  <a href="#field-results-and-ai-benchmarks">
-    <img src="https://img.shields.io/badge/YOLO11n-97.43%25_mAP%4050-4f46e5?style=for-the-badge" alt="YOLO11n 97.43% mAP@50" />
+  <a href="https://github.com/hyik007/smartriver-command/releases/tag/v2.1.0">
+    <img src="https://img.shields.io/badge/Release-v2.1.0_Latest-0f172a?style=for-the-badge&logo=github&logoColor=white" alt="Release v2.1.0 Latest" />
   </a>
   <a href="https://wa.me/60107681707">
     <img src="https://img.shields.io/badge/WhatsApp-Request_Code-25D366?style=for-the-badge&logo=whatsapp&logoColor=white" alt="WhatsApp Contact" />
   </a>
+</p>
+
+<p>
+  <a href="#field-results-and-ai-benchmarks">
+    <img src="https://img.shields.io/badge/YOLO11n-97.43%25_mAP%4050-4f46e5?style=flat-square" alt="YOLO11n 97.43% mAP@50" />
+  </a>
+  <a href="#field-results-and-ai-benchmarks">
+    <img src="https://img.shields.io/badge/False_Murky_Alarms-0.0%25_Verified-10b981?style=flat-square" alt="0.0% False Murky Alarms" />
+  </a>
+  <a href="#field-results-and-ai-benchmarks">
+    <img src="https://img.shields.io/badge/UAT_Score-3.85_%2F_5_(N%3D10)-f59e0b?style=flat-square" alt="UAT 3.85/5" />
+  </a>
+  <a href="#pure-max-risk-scoring">
+    <img src="https://img.shields.io/badge/Risk_Model-Pure_MAX_(DOE_API%2FIPU)-0ea5e9?style=flat-square" alt="Pure MAX DOE API/IPU" />
+  </a>
+  <a href="./SECURITY.md">
+    <img src="https://img.shields.io/badge/Hardcoded_IP_%26_Secret_Leaks-0_Verified-16a34a?style=flat-square" alt="0 IP & Secret Leaks" />
+  </a>
+  <a href="./LICENSE">
+    <img src="https://img.shields.io/badge/Compliance-EQA_1974_%C2%B7_OSHA_1994_%C2%B7_ISO_14001-334155?style=flat-square" alt="EQA 1974 OSHA 1994 ISO 14001" />
+  </a>
+  <a href="./LICENSE">
+    <img src="https://img.shields.io/badge/License-Proprietary_%C2%B7_MY_Copyright_Act_1987-dc2626?style=flat-square" alt="Proprietary License Malaysia Copyright Act 1987" />
+  </a>
+</p>
+
+<p>
+  <img src="https://img.shields.io/badge/React_19-20232A?style=flat-square&logo=react&logoColor=61DAFB" alt="React 19" />
+  <img src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/Vite-646CFF?style=flat-square&logo=vite&logoColor=white" alt="Vite" />
+  <img src="https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white" alt="Tailwind CSS" />
+  <img src="https://img.shields.io/badge/Supabase_PostgreSQL-3ECF8E?style=flat-square&logo=supabase&logoColor=white" alt="Supabase PostgreSQL" />
+  <img src="https://img.shields.io/badge/ESP32_Solar_IoT-E7352C?style=flat-square&logo=espressif&logoColor=white" alt="ESP32 Solar IoT" />
+  <img src="https://img.shields.io/badge/OpenCV_%2B_PyTorch-5C3EE8?style=flat-square&logo=opencv&logoColor=white" alt="OpenCV + PyTorch" />
+  <img src="https://img.shields.io/badge/AWS_EC2_%2B_Tailscale-232F3E?style=flat-square&logo=amazonwebservices&logoColor=FF9900" alt="AWS EC2 + Tailscale" />
+  <img src="https://img.shields.io/badge/UN_SDG-6_%C2%B7_9_%C2%B7_11_%C2%B7_13_%C2%B7_14-009EDB?style=flat-square" alt="UN SDG 6 9 11 13 14" />
 </p>
 
 [Live Portal](https://smartriver-command.vercel.app) · [1-Click Split Demo](https://smartriver-command.vercel.app/demo) · [Photo Evidence](#project-photo-evidence) · [Pure MAX](#pure-max-risk-scoring) · [Benchmarks](#field-results-and-ai-benchmarks) · [Security](./SECURITY.md) · [Changelog](./CHANGELOG.md) · [Licenses](#licenses-and-open-source-credits)
@@ -54,7 +90,7 @@ SmartRiver Command mounts everything **above the riverbank with zero water conta
   <tr>
     <td align="center" width="34%">
       <img src="./assets/evidence/field-station-sungai-skudai.jpg" alt="Outdoor field deployment on Johor riverbank" width="100%" /><br />
-      <sub><b>Outdoor Field Deployment</b> — Solar station operating off-grid along the riverbank</sub>
+      <sub><b>Sungai Skudai Field Rig</b> — Off-grid solar station deployed along the riverbank</sub>
     </td>
     <td align="center" width="34%">
       <img src="./assets/evidence/field-solar-camera-closeup.jpg" alt="18V solar panel and 4G RTSP dome camera" width="100%" /><br />
@@ -65,6 +101,30 @@ SmartRiver Command mounts everything **above the riverbank with zero water conta
       <sub><b>IP65 Sensor Enclosure</b> — Pole-mounted ESP32, MQ-2, Dust, DHT11 & 12V SLA rig</sub>
     </td>
   </tr>
+  <tr>
+    <td align="center" width="34%">
+      <img src="./assets/evidence/field-sungai-johor-jetty-rig.jpg" alt="Sungai Johor Kota Tinggi riverside deployment" width="100%" /><br />
+      <sub><b>Sungai Johor (Kota Tinggi)</b> — Live deployment overlooking Johor's raw-water lifeline</sub>
+    </td>
+    <td align="center" width="34%">
+      <img src="./assets/evidence/field-sungai-skudai-landmark.jpg" alt="Sungai Skudai on-site landmark verification" width="100%" /><br />
+      <sub><b>Sungai Skudai Site Proof</b> — Verified on-site river testing location in Johor Bahru</sub>
+    </td>
+    <td align="center" width="32%">
+      <img src="./assets/evidence/field-kota-tinggi-bridge-laptop.jpg" alt="Live field telemetry verification on bridge" height="210" /><br />
+      <sub><b>On-Site Telemetry Audit</b> — Live bridge calibration & 4G RTSP stream verification</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%" colspan="2">
+      <img src="./assets/evidence/field-operator-mobile-onsite.jpg" alt="Field operator verifying SmartRiver PWA beside solar station" height="260" /><br />
+      <sub><b>End-to-End Field Verification</b> — Operator validating live mobile PWA readings beside active <code>NODE-01</code></sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="./assets/evidence/hardware-physical-padlock.jpg" alt="Physical combination padlock on IP65 enclosure" height="260" /><br />
+      <sub><b>Physical Padlock (<code>PART-LOCK</code>)</b> — Secured enclosure linked to the 100 m GPS Padlock PIN Vault</sub>
+    </td>
+  </tr>
 </table>
 
 <p align="center">
@@ -72,7 +132,7 @@ SmartRiver Command mounts everything **above the riverbank with zero water conta
   <sub><b>Rev 5.0 Circuit Schematic</b> — 18V solar input, PWM charge controller, 12V 7.2Ah battery, regulated 5V/3.3V rails, ESP32S-CP2102, MQ-2, Sharp GP2Y1014AU0F, and DHT11 (GPIO 4)</sub>
 </p>
 
-### 2. Real two-river live AI detection (same `NODE-01` hardware)
+### 2. Real two-river live AI detection & Pure MAX HUD proof
 
 <table>
   <tr>
@@ -85,9 +145,15 @@ SmartRiver Command mounts everything **above the riverbank with zero water conta
       <sub><b>Sungai Skudai (Live Detection)</b> — <code>5</code> floating trash tracked, <b>50% ELEVATED</b> (auto task opened)</sub>
     </td>
   </tr>
+  <tr>
+    <td align="center" colspan="2">
+      <img src="./assets/evidence/ai-live-critical-pure-max.jpg" alt="Live EC2 YOLO11n and Pure MAX 100 percent Critical HUD" width="82%" /><br />
+      <sub><b>Live Pure MAX <code>100% [CRITICAL]</code> Alert Frame</b> — Real-time YOLO11n bounding boxes fused with multi-sensor telemetry (<code>Gas: 1580 PPM · Dust: 0.32 mg/m³ · Temp: 37.2°C</code>)</sub>
+    </td>
+  </tr>
 </table>
 
-### 3. HQ command dashboard, inventory & GIS geofencing
+### 3. HQ command dashboard, split-screen demo & Liquid Glass KeyGen
 
 <table>
   <tr>
@@ -106,27 +172,37 @@ SmartRiver Command mounts everything **above the riverbank with zero water conta
       <sub><b>GIS River Map & 100 m Geofence</b> — Live station pin with Haversine check-in boundary</sub>
     </td>
     <td align="center" width="50%">
-      <img src="./assets/evidence/ui-keygen-liquid-glass.png" alt="Owner-Only Liquid Glass KeyGen Admin PWA" width="100%" /><br />
-      <sub><b>Owner KeyGen PWA (<code>/keygen</code>)</b> — Apple Liquid Glass admin panel for gate ON/OFF & 1x guest codes</sub>
+      <img src="./assets/evidence/ui-dual-demo-split.png" alt="1-Click Dual-Role Split Demo HQ Chrome and Android Worker" width="100%" /><br />
+      <sub><b>1-Click Split Demo (<code>/demo</code>)</b> — Chrome Desktop HQ Admin & Android Worker PWA side-by-side</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" colspan="2">
+      <img src="./assets/evidence/ui-keygen-liquid-glass.png" alt="Owner-Only Liquid Glass KeyGen Admin PWA" width="82%" /><br />
+      <sub><b>Owner KeyGen PWA (<code>/keygen</code>)</b> — Apple Liquid Glass admin console for global Gate ON/OFF, 1x guest codes & emergency kill-switch</sub>
     </td>
   </tr>
 </table>
 
-### 4. Android field worker PWA (alerts, evidence & padlock vault)
+### 4. Android field worker PWA (diagnostics, alerts, GIS map & padlock vault)
 
 <table>
   <tr>
-    <td align="center" width="33%">
-      <img src="./assets/evidence/ui-worker-pwa-live.jpg" alt="Android Field Worker live sensor diagnostics and river feed" height="420" /><br />
-      <sub><b>Live Hardware Diagnostics</b> — Real-time ESP32 module health & mobile river feed</sub>
+    <td align="center" width="25%">
+      <img src="./assets/evidence/ui-worker-pwa-live.jpg" alt="Android Field Worker live sensor diagnostics and river feed" height="360" /><br />
+      <sub><b>Live Diagnostics</b> — ESP32 module health & mobile river feed</sub>
     </td>
-    <td align="center" width="34%">
-      <img src="./assets/evidence/ui-worker-pwa-alert.jpg" alt="Android Field Worker critical alert with CCTV snapshot" height="420" /><br />
-      <sub><b>Evidence-Backed Alert</b> — Sensor breakdown & triggering CCTV photo attached to open task</sub>
+    <td align="center" width="25%">
+      <img src="./assets/evidence/ui-worker-pwa-alert.jpg" alt="Android Field Worker critical alert with CCTV snapshot" height="360" /><br />
+      <sub><b>Evidence-Backed Alert</b> — Triggering CCTV photo & sensor proof</sub>
     </td>
-    <td align="center" width="33%">
-      <img src="./assets/evidence/ui-worker-padlock-vault.png" alt="100m GPS Geofenced Padlock PIN Vault" height="420" /><br />
-      <sub><b>100 m GPS Padlock Vault</b> — Reveals physical box PIN for 60 s only when on-site</sub>
+    <td align="center" width="25%">
+      <img src="./assets/evidence/ui-worker-mobile-gis-map.jpg" alt="Android Field Worker mobile GIS map with 100m GPS geofence" height="360" /><br />
+      <sub><b>Mobile 100 m Geofence</b> — On-site GPS check-in radius</sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="./assets/evidence/ui-worker-padlock-vault.png" alt="100m GPS Geofenced Padlock PIN Vault" height="360" /><br />
+      <sub><b>60 s Padlock Vault</b> — Reveals physical box PIN only on-site</sub>
     </td>
   </tr>
 </table>
@@ -311,7 +387,7 @@ smartriver-command/
 ├── ml/                       # YOLO11n training, inference, and CIE-Lab water calibration scripts
 ├── android/                  # Android WebView wrapper project
 ├── scripts/                  # Operational and Supabase sync helpers
-├── assets/                   # Hero banner, architecture diagram, UN SDG icons & 16 real evidence photos
+├── assets/                   # Hero banner, architecture diagram, UN SDG icons & 24 real evidence photos
 ├── docs/                     # Specs and design documentation
 ├── .env.example              # Documented environment variable template (zero secrets)
 ├── CHANGELOG.md              # Semantic release history (v1.0.0 -> v2.1.0)
