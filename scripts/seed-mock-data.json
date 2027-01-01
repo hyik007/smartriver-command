@@ -1,0 +1,170 @@
+{
+  "active_device": "NODE-01",
+  "box_location": {
+    "device_id": "NODE-01",
+    "name": "Sg. Skudai · Mock Riverbank Station",
+    "lat": 1.59761,
+    "lon": 103.81926
+  },
+  "scenarios": [
+    {
+      "name": "Sungai Skudai Elevated (Mock)",
+      "debris_count": 5,
+      "gas_level": 612,
+      "dust_density": 0.04,
+      "temperature": 31.2,
+      "humidity": 76.0,
+      "river_color": "NORMAL",
+      "tamper": false
+    },
+    {
+      "name": "Sungai Johor Clean Baseline (Mock)",
+      "debris_count": 0,
+      "gas_level": 315,
+      "dust_density": 0.012,
+      "temperature": 30.4,
+      "humidity": 80.0,
+      "river_color": "NORMAL",
+      "tamper": false
+    },
+    {
+      "name": "Critical Toxic Gas & Debris Spike (Mock)",
+      "debris_count": 8,
+      "gas_level": 1540,
+      "dust_density": 0.31,
+      "temperature": 36.8,
+      "humidity": 64.0,
+      "river_color": "OIL / DARK EFFLUENT",
+      "tamper": false
+    }
+  ],
+  "devices": {
+    "NODE-01": {
+      "id": "NODE-01",
+      "name": "Sg. Skudai · Mock Riverbank Station",
+      "lat": 1.59761,
+      "lng": 103.81926,
+      "rtsp_url": "mock://river-stream/node-01",
+      "sensors": {
+        "temperature": 31.2,
+        "humidity": 76.0,
+        "gas_level": 612,
+        "dust_density": 0.04,
+        "battery_v": 12.6,
+        "current_ma": 198.0,
+        "battery_percent": 94,
+        "low_battery_warn": false
+      }
+    },
+    "NODE-02": {
+      "id": "NODE-02",
+      "name": "Sg. Johor · Kota Tinggi Baseline",
+      "lat": 1.7381,
+      "lng": 103.8999,
+      "rtsp_url": "mock://river-stream/node-02",
+      "sensors": {
+        "temperature": 30.4,
+        "humidity": 80.0,
+        "gas_level": 315,
+        "dust_density": 0.012,
+        "battery_v": 12.5,
+        "current_ma": 182.0,
+        "battery_percent": 91,
+        "low_battery_warn": false
+      }
+    }
+  },
+  "users": [
+    {
+      "uid": "HQ-ADMIN",
+      "name": "Mock HQ Supervisor",
+      "role": "admin",
+      "passcode": "admin123",
+      "phone": "+60 10-000 0001",
+      "active": true
+    },
+    {
+      "uid": "WORKER-01",
+      "name": "Mock Field Operator 01",
+      "role": "worker",
+      "passcode": "1234",
+      "phone": "+60 10-000 0002",
+      "active": true
+    }
+  ],
+  "tasks": [
+    {
+      "id": "MOCK-TASK-001",
+      "title": "Auto Problem Alert - Risk Index 50% (Floating Debris)",
+      "station_id": "NODE-01",
+      "severity": "ELEVATED",
+      "status": "OPEN",
+      "assigned_to": "WORKER-01",
+      "created_at": "2027-01-01T08:30:00Z",
+      "snapshot_url": "/api/snapshot.jpg",
+      "notes": "5 floating debris items detected by mock YOLO11n pipeline at Sungai Skudai.",
+      "sensor_context": {
+        "risk_score": 50,
+        "gas_level": 612,
+        "dust_density": 0.04,
+        "temperature": 31.2,
+        "river_color": "NORMAL",
+        "debris_count": 5
+      }
+    }
+  ],
+  "rondas": [
+    {
+      "id": "RONDA-MOCK-01",
+      "worker_id": "WORKER-01",
+      "station_id": "NODE-01",
+      "status": "COMPLETED",
+      "distance_m": 18,
+      "checked_in_at": "2027-01-01T07:45:00Z",
+      "notes": "Solar panel clean, padlock intact, battery at 12.6V."
+    }
+  ],
+  "inventory": [
+    {
+      "id": "PART-MQ2",
+      "name": "MQ-2 Gas Sensor Module",
+      "sku": "SEN-MQ2-01",
+      "category": "Sensors",
+      "stock": 12,
+      "min_stock": 4,
+      "high_wear": true,
+      "location": "HQ Warehouse"
+    },
+    {
+      "id": "PART-LOCK",
+      "name": "Weatherproof 4-Digit Combination Padlock",
+      "sku": "SEC-LOCK-01",
+      "category": "Security",
+      "stock": 6,
+      "min_stock": 2,
+      "high_wear": false,
+      "location": "HQ Warehouse"
+    },
+    {
+      "id": "PART-PPE-MASK",
+      "name": "Organic Vapor Respirator Mask",
+      "sku": "PPE-RES-01",
+      "category": "Safety PPE",
+      "stock": 10,
+      "min_stock": 3,
+      "high_wear": true,
+      "location": "Vehicle Toolbox"
+    }
+  ],
+  "audit": [
+    {
+      "seq": 1,
+      "ts": "2027-01-01T07:45:00Z",
+      "actor": "SYSTEM",
+      "action": "MOCK_SEED_INITIALIZED",
+      "detail": "SmartRiver Command Mock Hardware Mode started with local seed data.",
+      "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "hash": "a1b2c3d4e5f60718293a4b5c6d7e8f90123456789abcdef0123456789abcdef0"
+    }
+  ]
+}

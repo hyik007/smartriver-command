@@ -1,0 +1,14 @@
+node_modules
+dist
+.git
+.env
+.env.*
+!.env.example
+.vercel
+runs
+weights
+*.pt
+*.onnx
+android/.gradle
+android/build
+android/app/build

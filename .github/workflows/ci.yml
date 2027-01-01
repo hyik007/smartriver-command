@@ -29,10 +29,16 @@ jobs:
       - name: Production dependency CVE audit (high/critical)
         run: npm audit --omit=dev --audit-level=high
 
-      - name: Run 7 unit test suites (19 tests)
-        run: node --experimental-strip-types --test tests/*.test.mjs
+      - name: Static TypeScript typecheck
+        run: npm run typecheck
 
-      - name: Type-check & build production bundles
+      - name: Run unit & integration test suites with coverage report
+        run: npm run test:coverage
+
+      - name: Run Python benchmark smoke verification (CIE-Lab & Pure MAX)
+        run: python3 ml/evaluate_benchmark.py --synthetic-smoke
+
+      - name: Build production bundles
         run: npm run build
 
       - name: Verify lazy-split gate shell & zero source maps

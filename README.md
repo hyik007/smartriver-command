@@ -17,10 +17,10 @@ Detects floating trash, oil slicks, toxic gas, smoke, and camera tampering in re
     <img src="https://img.shields.io/badge/Split_Demo-HQ_%2B_Android_Worker-0284c7?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Dual Role Demo" />
   </a>
   <a href="./.github/workflows/ci.yml">
-    <img src="https://img.shields.io/badge/CI_%26_Security-19%2F19_Passing-16a34a?style=for-the-badge&logo=githubactions&logoColor=white" alt="CI & Security 19/19 Passing" />
+    <img src="https://img.shields.io/badge/CI_%26_Coverage-22%2F22_Passing-16a34a?style=for-the-badge&logo=githubactions&logoColor=white" alt="CI & Coverage 22/22 Passing" />
   </a>
   <a href="./SECURITY.md">
-    <img src="https://img.shields.io/badge/Live_Pen--Tests-12%2F12_Verified-059669?style=for-the-badge&logo=securityscorecard&logoColor=white" alt="12/12 Pen-Tests Verified" />
+    <img src="https://img.shields.io/badge/CodeQL_SAST_%2B_Pen--Tests-Verified-059669?style=for-the-badge&logo=securityscorecard&logoColor=white" alt="CodeQL SAST & Pen-Tests Verified" />
   </a>
   <a href="https://github.com/hyik007/smartriver-command/releases/tag/v2.1.0">
     <img src="https://img.shields.io/badge/Release-v2.1.0_Latest-0f172a?style=for-the-badge&logo=github&logoColor=white" alt="Release v2.1.0 Latest" />
@@ -66,7 +66,7 @@ Detects floating trash, oil slicks, toxic gas, smoke, and camera tampering in re
   <img src="https://img.shields.io/badge/UN_SDG-6_%C2%B7_9_%C2%B7_11_%C2%B7_13_%C2%B7_14-009EDB?style=flat-square" alt="UN SDG 6 9 11 13 14" />
 </p>
 
-[Live Portal](https://smartriver-command.vercel.app) · [1-Click Split Demo](https://smartriver-command.vercel.app/demo) · [Photo Evidence](#project-photo-evidence) · [Pure MAX](#pure-max-risk-scoring) · [Benchmarks](#field-results-and-ai-benchmarks) · [Security](./SECURITY.md) · [Changelog](./CHANGELOG.md) · [Licenses](#licenses-and-open-source-credits)
+[Quick Start (Mock Mode)](#reproducible-local-setup--mock-hardware-mode) · [Photo Evidence](#project-photo-evidence) · [Pure MAX](#pure-max-risk-scoring) · [Benchmarks](./docs/BENCHMARKS.md) · [Architecture](./docs/ARCHITECTURE.md) · [API](./docs/API_REFERENCE.md) · [Self-Hosting](./docs/DEPLOYMENT.md) · [Runbook](./docs/RUNBOOK.md) · [Security](./SECURITY.md) · [Licenses](./LICENSE-RATIONALE.md)
 
 </div>
 
@@ -215,13 +215,13 @@ SmartRiver Command mounts everything **above the riverbank with zero water conta
 
 ## Security and access control
 
-SmartRiver Command uses a multi-layer defense model verified against live penetration tests:
+SmartRiver Command does **not** rely on security-by-obscurity (such as repository secrecy or hiding IP addresses). Core security controls are enforced cryptographically across explicit trust boundaries (see full STRIDE threat model and disclosure policy in [`SECURITY.md`](./SECURITY.md)):
 
-- **Private Repository & Scrubbed Endpoints:** Source code stays private; zero hardcoded server IPs, Supabase keys, or secrets exist in client files.
-- **Direct Backend IP Lock (`403 Forbidden`):** The AWS EC2 Flask API rejects all direct external traffic unless it presents the 256-bit `X-Gateway-Key` shared exclusively with the Vercel HTTPS proxy (while keeping physical ESP32 `POST /api/sensors` hardware telemetry operational).
-- **Persistent Server-Side Activation Gate:** Unauthenticated visitors receive `HTTP 401` on every data/video route and only download the `8.7 kB` gate shell (`App.tsx` is lazy-loaded only after activation, with `sourcemap: false`).
-- **Cryptographic 1-Time Codes & Brute-Force Lockout:** Guest passes are signed with 12-character (`48-bit`) HMAC-SHA256 tokens, single-use burns persist to disk on EC2, and repeated wrong guesses trigger a persistent 15-minute `HTTP 429` IP lockout after 5 failed attempts.
-- **Owner KeyGen PWA (`/keygen`):** Installable owner-only control panel with a live **Portal Activation Gate ON / OFF** master switch, **Revoke All Guests** emergency kill-switch, and per-code revocation.
+- **Service-to-Service Authentication (`X-Gateway-Key`):** The edge backend rejects direct external API calls (`HTTP 403`) unless authenticated with a 256-bit shared gateway key via constant-time HMAC comparison. Direct ESP32 hardware telemetry (`POST /api/sensors`) enforces `4 KB` size caps, physical range validation, and `1.0 s` per-IP rate limiting (`HTTP 429`).
+- **Cryptographic Session Gate & Lazy Bundle Split:** Unauthenticated requests fail closed (`HTTP 401`) and browsers receive only the `8.7 kB` gate shell (`App.tsx` is lazy-loaded only after activation, with `sourcemap: false`).
+- **Single-Use 48-Bit HMAC Codes & Brute-Force Lockout:** Issued guest codes use 12-character (`48-bit`) HMAC-SHA256 signatures, single-use burns persist on disk, and 5 failed `/api/activate` tries trigger a 15-minute `HTTP 429` IP lockout (tested in [`tests/bruteForceLockout.test.mjs`](./tests/bruteForceLockout.test.mjs)).
+- **Owner KeyGen PWA (`/keygen`):** Installable owner-only control panel with a live **Portal Activation Gate ON / OFF** toggle, **Revoke All Guests** epoch kill-switch, and per-code revocation.
+- **Automated Supply-Chain & Static Scanning:** GitHub **CodeQL SAST** (`javascript-typescript` + `python`), `npm audit --omit=dev --audit-level=high`, **Dependabot** weekly security updates, and **Secret Scanning + Push Protection**.
 
 ---
 
@@ -304,8 +304,10 @@ This operator mirrors **DOE Malaysia's API / IPU**, the **U.S. EPA AQI (EPA-403/
 | **YOLO11n Validation** | **`97.43%` mAP@50** (`80.04%` mAP@50–95) | `94.50%` precision, `96.92%` recall (`person 99.5%`, `floating_debris 95.3%`) |
 | **Clean-Water False Murky Rate** | **`0.0%`** (`0 / 24` unseen clean frames) | Down from `1` false murky and `6` false positives on legacy baseline |
 | **Inference Speed** | **`28.28 ms/frame`** (GPU) / `~272 ms` (EC2 CPU) | `~35 FPS` on GPU, `~3.7 FPS` live on CPU-only AWS EC2 |
-| **Automated Code Tests** | **`19 / 19` passing** (7 test suites) | Activation Gate, Pure MAX, 100 m GPS, Padlock PIN, Gateway security, Reports, Mobile nav |
+| **Automated Code Tests** | **`22 / 22` passing** (9 test suites + coverage) | Pure MAX, 100 m Haversine GPS geofence, HMAC Activation Gate, Brute-Force Lockout (`429`), Padlock PIN, Gateway security, Reports, Mobile nav |
 | **User Acceptance Testing** | **`3.85 / 5`** (`N = 10`: 4 HQ, 6 Operators) | Highest: UI Clarity (`4.4`) & Monitoring (`4.2`); lowest: Inventory (`3.5`) |
+
+> **Reproducibility & Transparency:** Field validation (`97.43% mAP@50`) was measured on our Johor riverbank validation split (`456` frames). See [`docs/BENCHMARKS.md`](./docs/BENCHMARKS.md) for dataset composition, failure cases, and reproducible commands via [`ml/evaluate_benchmark.py`](./ml/evaluate_benchmark.py) (`python ml/evaluate_benchmark.py --synthetic-smoke`).
 
 ---
 
@@ -354,44 +356,69 @@ This operator mirrors **DOE Malaysia's API / IPU**, the **U.S. EPA AQI (EPA-403/
 
 ---
 
-## Testing and local setup
+## Reproducible local setup & mock hardware mode
 
+You do **not** need an ESP32 station, AWS EC2, Vercel, or Supabase account to run SmartRiver Command locally.
+
+### Option A: 1-Command Mock Hardware Mode (Node.js 22+)
 ```bash
-npm install
-npm run dev
+git clone https://github.com/hyik007/smartriver-command.git
+cd smartriver-command
+npm ci
+npm run dev:mock
+```
+Opens the live UI at `http://localhost:5173` backed by [`scripts/mock-edge-server.mjs`](./scripts/mock-edge-server.mjs) and [`scripts/seed-mock-data.json`](./scripts/seed-mock-data.json) (`HQ-ADMIN / admin123` or `WORKER-01 / 1234`). Cycle simulated river states anytime via `curl -X POST http://127.0.0.1:8080/api/mock/next-scenario`.
+
+### Option B: Self-Hosted Docker Compose
+```bash
+docker compose up --build
+```
+Launches the self-hosted `mock-edge` backend (`:8080`) and web frontend (`:4173`) with zero cloud dependencies. See [`docs/DEPLOYMENT.md`](./docs/DEPLOYMENT.md) for full self-hosting instructions.
+
+### Run Typecheck, Tests, Coverage & Benchmark Smoke
+```bash
+npm run typecheck                                        # Static TypeScript check
+npm run test:coverage                                    # 9 test suites (22/22) + native coverage report
+python ml/evaluate_benchmark.py --synthetic-smoke        # Reproducible CIE-Lab & Pure MAX eval check
+npm run build                                            # Production bundle build (sourcemap: false)
 ```
 
-Run the automated test suite and production build:
+---
 
-```bash
-# Run all 7 Node.js test suites (19/19 passing)
-node --experimental-strip-types --test tests/*.test.mjs
+## Documentation index
 
-# Type-check and build production bundle
-npm run build
-```
+| Document | Purpose |
+|---|---|
+| [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) | System architecture, trust boundaries, 8-table ERD & bundle isolation |
+| [`docs/API_REFERENCE.md`](./docs/API_REFERENCE.md) | Full HTTP endpoint schemas, auth headers & error status codes |
+| [`docs/DEPLOYMENT.md`](./docs/DEPLOYMENT.md) | Zero-hardware mock mode, Docker Compose, Linux self-hosting & cloud setup |
+| [`docs/RUNBOOK.md`](./docs/RUNBOOK.md) | Production operations, secret rotation, kill-switch & ESP32 fault triage |
+| [`docs/BENCHMARKS.md`](./docs/BENCHMARKS.md) | Dataset spec, reproducible CLI commands, metrics & known failure cases |
+| [`LICENSE-RATIONALE.md`](./LICENSE-RATIONALE.md) | Why the repo is currently proprietary, what is permitted & V3.0 OSI path |
+| [`THIRD_PARTY_LICENSES.md`](./THIRD_PARTY_LICENSES.md) | Full dependency audit including Ultralytics `AGPL-3.0` compatibility obligations |
+| [`SECURITY.md`](./SECURITY.md) | STRIDE threat model, residual risks & private vulnerability disclosure |
+| [`CONTRIBUTING.md`](./CONTRIBUTING.md) & [`ROADMAP.md`](./ROADMAP.md) | Local dev workflow, PR checklist, `good first issue` guide & V2.2/V3.0 plan |
 
 ### Repository layout
 
 ```text
 smartriver-command/
-├── .github/                  # GitHub Actions CI + secret-leak guard, issue & PR templates
-├── api/                      # Vercel allowlisted HTTPS gateway, HMAC activation gate & KeyGen endpoints
+├── .github/                  # CI + coverage + secret guard, CodeQL SAST, Dependabot, Issue/PR templates
+├── api/                      # Allowlisted HTTPS gateway, HMAC activation gate & KeyGen endpoints
 ├── src/                      # React 19 + TypeScript HQ Dashboard, Worker PWA, DualDemoView, KeyGen PWA
-├── public/                   # PWA manifests, Service Worker (sw.js), icons
-├── tests/                    # 7 Node.js test suites (19/19 passing)
-├── ml/                       # YOLO11n training, inference, and CIE-Lab water calibration scripts
+├── scripts/                  # Mock hardware edge server, local seed data & 1-command dev runner
+├── tests/                    # 9 Node.js test suites (22/22 passing: Pure MAX, Geofence, HMAC, Lockout)
+├── ml/                       # YOLO11n training, inference, CIE-Lab calibration & evaluate_benchmark.py
+├── docs/                     # Architecture, API Reference, Self-Hosting Deployment, Runbook & Benchmarks
 ├── android/                  # Android WebView wrapper project
-├── scripts/                  # Operational and Supabase sync helpers
 ├── assets/                   # Hero banner, architecture diagram, UN SDG icons & 23 real evidence photos
-├── docs/                     # Specs and design documentation
+├── Dockerfile                # Multi-stage self-hosted container build
+├── docker-compose.yml        # 1-command local/self-hosted mock-edge + web stack
 ├── .env.example              # Documented environment variable template (zero secrets)
-├── CHANGELOG.md              # Semantic release history (v1.0.0 -> v2.1.0)
-├── CITATION.cff              # Academic APA / BibTeX citation metadata
-├── LICENSE                   # Proprietary No-Commercial-Reuse License (Malaysia Copyright Act 1987)
-├── NOTICE                    # Proprietary copyright notice
-├── SECURITY.md               # Vulnerability disclosure policy & 5-layer defense summary
-└── THIRD_PARTY_LICENSES.md   # Full open-source library, AI model & dataset attributions
+├── LICENSE & LICENSE-RATIONALE.md
+├── THIRD_PARTY_LICENSES.md   # Full dependency & AGPL-3.0 compatibility audit
+├── SECURITY.md               # STRIDE threat model & disclosure policy
+├── CONTRIBUTING.md, CODE_OF_CONDUCT.md, ROADMAP.md, CHANGELOG.md & CITATION.cff
 ```
 
 ---
@@ -407,10 +434,10 @@ smartriver-command/
 
 ## Licenses and open-source credits
 
-### Project license (strict no-commercial-reuse)
-- **SmartRiver Command:** Proprietary — All Rights Reserved ([`LICENSE`](./LICENSE) · [`NOTICE`](./NOTICE)).
-- **Legal Protection:** Protected under the **Malaysian Copyright Act 1987 (Act 332)**, **Computer Crimes Act 1997 (Act 563)** (for unauthorized system access or activation-gate bypass), and the **Berne Convention** internationally.
-- **Strictly Prohibited Without Signed Commercial License:** Any commercial, municipal, or paid pilot deployment; SaaS re-hosting or white-labeling; copying, public forking, or derivative products; extracting or retraining on the trained AI weights/datasets; or circumventing access controls. Read-only inspection is permitted solely for Southern University College (`CSIS3003 / CSIS3103`) academic grading.
+### Project license (explicit decision — see [`LICENSE-RATIONALE.md`](./LICENSE-RATIONALE.md))
+- **SmartRiver Command:** Currently Proprietary — All Rights Reserved ([`LICENSE`](./LICENSE) · [`NOTICE`](./NOTICE)). We intentionally retained the proprietary license rather than silently switching to MIT/Apache-2.0 because of joint FYP co-authorship, anti-commercial-copying intent, and the `AGPL-3.0` detector boundary in `ml/`.
+- **What Is Permitted:** Public code inspection, academic citation ([`CITATION.cff`](./CITATION.cff)), and running locally in Mock Hardware Mode for evaluation and verification. Commercial reuse, SaaS re-hosting, and derivative commercial products require a signed license. See [`LICENSE-RATIONALE.md`](./LICENSE-RATIONALE.md) for the planned V3.0 OSI-licensing checklist.
+- **Third-Party License Compatibility:** We do **not** claim permissive open-source reuse across `ml/` while Ultralytics YOLO11n (`AGPL-3.0`) is used. Full compatibility obligations and Apache-2.0 detector migration paths are documented in [`THIRD_PARTY_LICENSES.md`](./THIRD_PARTY_LICENSES.md).
 
 ### Third-party open-source stack
 SmartRiver Command builds on open-source software, AI models, and public datasets. Full versions, upstream links, and attribution notices live in [`THIRD_PARTY_LICENSES.md`](./THIRD_PARTY_LICENSES.md).
