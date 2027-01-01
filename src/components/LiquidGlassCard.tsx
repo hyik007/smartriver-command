@@ -131,7 +131,7 @@ export const LiquidGlassCard: React.FC<LiquidGlassCardProps> = ({
           style={{
             width: boxWidth > 0 ? `${boxWidth}px` : '100%',
             borderRadius: `${cornerRadius}px`,
-            font: 'inherit',
+            fontFamily: 'inherit',
             textShadow: 'none',
           }}
           className={`font-sans text-sm leading-normal text-left text-slate-100 ${TINT_OVERLAY[tint]} ${contentClassName}`}
@@ -235,7 +235,7 @@ export const LiquidGlassPill: React.FC<LiquidGlassPillProps> = ({
       >
         <div
           ref={innerRef}
-          style={{ font: 'inherit', textShadow: 'none' }}
+          style={{ fontFamily: 'inherit', textShadow: 'none' }}
           className={`font-sans text-xs font-bold leading-none whitespace-nowrap flex items-center justify-center gap-1.5 text-white ${contentClassName}`}
         >
           {children}
