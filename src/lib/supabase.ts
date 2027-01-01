@@ -3,13 +3,13 @@ import { createClient, type RealtimeChannel } from '@supabase/supabase-js';
 import type { Database } from '../types/supabase';
 import { isRecentCloudSyncWrite } from './supabaseSync';
 
-const SUPABASE_URL =
-  import.meta.env.VITE_SUPABASE_URL || 'https://nzeepryndsnmzncjmxfn.supabase.co';
-const SUPABASE_PUBLISHABLE_KEY =
-  import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
-  'sb_publishable_dO_fgIAxpQ_wIMd7Mywt8A_itnEfzo1';
+const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || '';
+const SUPABASE_PUBLISHABLE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || '';
 
-export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+export const supabase = createClient<Database>(
+  SUPABASE_URL || 'https://placeholder.supabase.co',
+  SUPABASE_PUBLISHABLE_KEY || 'unconfigured',
+  {
   auth: {
     persistSession: true,
     autoRefreshToken: true,

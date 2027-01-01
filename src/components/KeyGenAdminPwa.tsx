@@ -10,7 +10,9 @@ import {
   LogOut,
   MessageCircle,
   RefreshCw,
+  ShieldAlert,
   ShieldCheck,
+  ShieldOff,
   Smartphone,
   Sparkles,
   Trash2,
@@ -87,6 +89,12 @@ export const KeyGenAdminPwa: React.FC = () => {
   const [showIosGuide, setShowIosGuide] = useState(false);
   const [nowMs, setNowMs] = useState(() => Date.now());
 
+  // Live Global Gate Controls (ON/OFF + Revoke All + Revoked Codes)
+  const [gateEnabled, setGateEnabled] = useState<boolean>(true);
+  const [revokedCodes, setRevokedCodes] = useState<string[]>([]);
+  const [controlBusy, setControlBusy] = useState('');
+  const [controlMsg, setControlMsg] = useState('');
+
   useEffect(() => {
     const t = window.setInterval(() => setNowMs(Date.now()), 15_000);
     return () => window.clearInterval(t);
@@ -106,16 +114,107 @@ export const KeyGenAdminPwa: React.FC = () => {
     return () => window.removeEventListener('beforeinstallprompt', onBeforeInstall);
   }, []);
 
+  const refreshGateControl = async () => {
+    try {
+      const r = await fetch('/api/gate_control', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'status' }),
+      });
+      if (!r.ok) return;
+      const d = (await r.json()) as {
+        gate_enabled?: boolean;
+        revoked_codes?: string[];
+      };
+      if (typeof d.gate_enabled === 'boolean') setGateEnabled(d.gate_enabled);
+      if (Array.isArray(d.revoked_codes)) setRevokedCodes(d.revoked_codes);
+    } catch {
+      // ignore transient error
+    }
+  };
+
   useEffect(() => {
     fetch('/api/access', { credentials: 'include', cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null))
-      .then((data: { activated?: boolean; label?: string | null } | null) => {
+      .then((data: { activated?: boolean; label?: string | null; gate_enabled?: boolean } | null) => {
+        if (typeof data?.gate_enabled === 'boolean') setGateEnabled(data.gate_enabled);
         const lbl = String(data?.label || '').toUpperCase();
-        setIsOwner(Boolean(data?.activated && (lbl.startsWith('OWNER') || lbl === 'ADMIN')));
+        const ownerOk = Boolean(data?.activated && (lbl.startsWith('OWNER') || lbl === 'ADMIN'));
+        setIsOwner(ownerOk);
+        if (ownerOk) void refreshGateControl();
       })
       .catch(() => setIsOwner(false))
       .finally(() => setChecking(false));
   }, []);
+
+  const handleToggleGate = async () => {
+    setControlBusy('toggle');
+    setControlMsg('');
+    const nextVal = !gateEnabled;
+    try {
+      const r = await fetch('/api/gate_control', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'set_gate_enabled', enabled: nextVal }),
+      });
+      const d = (await r.json().catch(() => ({}))) as { ok?: boolean; gate_enabled?: boolean; error?: string };
+      if (!r.ok || !d.ok) {
+        setControlMsg(d.error || 'Could not update Activation Gate.');
+        return;
+      }
+      setGateEnabled(Boolean(d.gate_enabled));
+      setControlMsg(
+        d.gate_enabled
+          ? 'Activation Gate is ON — all visitors must enter a valid code.'
+          : 'Activation Gate is OFF — live portal is temporarily open without a code.'
+      );
+    } finally {
+      setControlBusy('');
+    }
+  };
+
+  const handleRevokeAllGuests = async () => {
+    setControlBusy('revoke_all');
+    setControlMsg('');
+    try {
+      const r = await fetch('/api/gate_control', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'revoke_all_guests' }),
+      });
+      const d = (await r.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+      if (r.ok && d.ok) {
+        setControlMsg('All active guest sessions revoked immediately.');
+      } else {
+        setControlMsg(d.error || 'Revoke failed.');
+      }
+    } finally {
+      setControlBusy('');
+    }
+  };
+
+  const handleRevokeSingleCode = async (codeToRevoke: string) => {
+    setControlBusy(`rev-${codeToRevoke}`);
+    setControlMsg('');
+    try {
+      const r = await fetch('/api/gate_control', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'revoke_code', code: codeToRevoke }),
+      });
+      const d = (await r.json().catch(() => ({}))) as { ok?: boolean; revoked_codes?: string[] };
+      if (r.ok && d.ok) {
+        if (Array.isArray(d.revoked_codes)) setRevokedCodes(d.revoked_codes);
+        setControlMsg(`Revoked code ${codeToRevoke}.`);
+      }
+    } finally {
+      setControlBusy('');
+    }
+  };
 
   const persistHistory = (items: GeneratedRecord[]) => {
     const trimmed = items.slice(0, 20);
@@ -159,6 +258,7 @@ export const KeyGenAdminPwa: React.FC = () => {
       }
       setIsOwner(true);
       setOwnerCodeInput('');
+      void refreshGateControl();
     } catch {
       setAuthError('Network error while verifying Owner code.');
     } finally {
@@ -365,6 +465,84 @@ export const KeyGenAdminPwa: React.FC = () => {
           </section>
         ) : (
           <>
+            {/* MASTER ACTIVATION GATE ON/OFF & KILL-SWITCH */}
+            <section
+              data-testid="keygen-master-switch-card"
+              className={`rounded-3xl border p-4 sm:p-5 shadow-xl space-y-3 ${
+                gateEnabled
+                  ? 'bg-slate-900 border-emerald-500/40'
+                  : 'bg-amber-950/35 border-amber-500/50'
+              }`}
+            >
+              <div className="flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    {gateEnabled ? (
+                      <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
+                    ) : (
+                      <ShieldOff className="w-4 h-4 text-amber-400 shrink-0" />
+                    )}
+                    <span className="text-xs font-extrabold text-white">
+                      Portal Activation Gate
+                    </span>
+                    <span
+                      className={`mono text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                        gateEnabled
+                          ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+                          : 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
+                      }`}
+                    >
+                      {gateEnabled ? 'ON · LOCKED' : 'OFF · OPEN'}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-slate-400 mt-1">
+                    {gateEnabled
+                      ? 'Visitors must enter a valid code before loading dashboard or APIs.'
+                      : 'Open access mode active. Flip back ON right after your stage demo.'}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  data-testid="keygen-gate-toggle-btn"
+                  disabled={controlBusy === 'toggle'}
+                  onClick={handleToggleGate}
+                  className={`px-3.5 py-2 rounded-xl text-xs font-extrabold shrink-0 cursor-pointer transition ${
+                    gateEnabled
+                      ? 'bg-amber-500 hover:bg-amber-400 text-slate-950'
+                      : 'bg-emerald-600 hover:bg-emerald-500 text-white'
+                  }`}
+                >
+                  {controlBusy === 'toggle'
+                    ? 'Saving...'
+                    : gateEnabled
+                      ? 'Turn OFF'
+                      : 'Turn ON'}
+                </button>
+              </div>
+
+              <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
+                <span className="text-[11px] text-slate-400">
+                  Emergency kill-switch for active guest browsers:
+                </span>
+                <button
+                  type="button"
+                  data-testid="keygen-revoke-all-btn"
+                  disabled={controlBusy === 'revoke_all'}
+                  onClick={handleRevokeAllGuests}
+                  className="px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 text-[11px] font-bold flex items-center gap-1.5 shrink-0 cursor-pointer transition"
+                >
+                  <ShieldAlert className="w-3.5 h-3.5" />
+                  {controlBusy === 'revoke_all' ? 'Revoking...' : 'Revoke All Guests'}
+                </button>
+              </div>
+
+              {controlMsg && (
+                <div className="px-3 py-2 rounded-xl bg-slate-950/80 border border-slate-800 text-[11px] text-teal-300 font-medium">
+                  {controlMsg}
+                </div>
+              )}
+            </section>
+
             {/* CODE GENERATOR PANEL */}
             <section className="rounded-3xl bg-slate-900 border border-slate-800 p-5 shadow-xl space-y-4">
               <div className="flex items-center justify-between gap-2">
@@ -553,6 +731,7 @@ export const KeyGenAdminPwa: React.FC = () => {
                 <div className="space-y-2">
                   {history.map((item) => {
                     const expired = nowMs >= item.redeemExpiresAt;
+                    const isRevoked = revokedCodes.includes(item.code.toUpperCase());
                     return (
                       <div
                         key={`${item.code}-${item.createdAt}`}
@@ -565,12 +744,14 @@ export const KeyGenAdminPwa: React.FC = () => {
                             </span>
                             <span
                               className={`mono text-[9px] font-bold px-1.5 py-0.5 rounded ${
-                                expired
-                                  ? 'bg-slate-800 text-slate-400'
-                                  : 'bg-emerald-500/20 text-emerald-300'
+                                isRevoked
+                                  ? 'bg-rose-500/20 text-rose-300'
+                                  : expired
+                                    ? 'bg-slate-800 text-slate-400'
+                                    : 'bg-emerald-500/20 text-emerald-300'
                               }`}
                             >
-                              {expired ? 'EXPIRED' : 'ACTIVE'}
+                              {isRevoked ? 'REVOKED' : expired ? 'EXPIRED' : 'ACTIVE'}
                             </span>
                             <span className="mono text-[9px] text-slate-400">
                               {formatDurationLabel(item.duration)}
@@ -580,18 +761,30 @@ export const KeyGenAdminPwa: React.FC = () => {
                             {item.code}
                           </div>
                         </div>
-                        <button
-                          type="button"
-                          onClick={() => copyText(item.code, item.code)}
-                          className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 shrink-0 cursor-pointer"
-                          aria-label={`Copy ${item.code}`}
-                        >
-                          {copiedId === item.code ? (
-                            <Check className="w-3.5 h-3.5 text-emerald-400" />
-                          ) : (
-                            <Copy className="w-3.5 h-3.5" />
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          {!isRevoked && !expired && (
+                            <button
+                              type="button"
+                              disabled={controlBusy === `rev-${item.code}`}
+                              onClick={() => handleRevokeSingleCode(item.code)}
+                              className="px-2 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-[10px] font-bold cursor-pointer"
+                            >
+                              Revoke
+                            </button>
                           )}
-                        </button>
+                          <button
+                            type="button"
+                            onClick={() => copyText(item.code, item.code)}
+                            className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 shrink-0 cursor-pointer"
+                            aria-label={`Copy ${item.code}`}
+                          >
+                            {copiedId === item.code ? (
+                              <Check className="w-3.5 h-3.5 text-emerald-400" />
+                            ) : (
+                              <Copy className="w-3.5 h-3.5" />
+                            )}
+                          </button>
+                        </div>
                       </div>
                     );
                   })}

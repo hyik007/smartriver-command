@@ -63,9 +63,9 @@ export async function generateSignedOneTimeCode(
 
   const core = `${modeChar}${cfg.tag}-${expB36}-${nonce}`;
   const sigFull = await hmacSha256Hex(`OTK:${core}`, secret);
-  const sig8 = sigFull.slice(0, 8).toUpperCase();
+  const sig12 = sigFull.slice(0, 12).toUpperCase();
   return {
-    code: `SRC-${core}-${sig8}`,
+    code: `SRC-${core}-${sig12}`,
     durationKey,
     oneTime,
     redeemExpiresAt: expMin * 60_000,
@@ -76,6 +76,7 @@ export async function generateSignedOneTimeCode(
 export interface SignedCodeCheck extends ActivationVerification {
   reason?: string;
   oneTime?: boolean;
+  redeemExpiresAt?: number;
 }
 
 export async function verifySignedOneTimeCode(
@@ -86,7 +87,7 @@ export async function verifySignedOneTimeCode(
 ): Promise<SignedCodeCheck> {
   if (!secret) return { valid: false };
   const norm = String(inputCode || '').trim().toUpperCase();
-  const match = /^SRC-([QT])(15M|1H|6H|24H|7D)-([0-9A-Z]{4,8})-([0-9A-Z]{4})-([0-9A-F]{8})$/.exec(norm);
+  const match = /^SRC-([QT])(15M|1H|6H|24H|7D)-([0-9A-Z]{4,8})-([0-9A-Z]{4})-([0-9A-F]{8,12})$/.exec(norm);
   if (!match) return { valid: false };
 
   const [, modeChar, durTag, expB36, nonce, providedSig] = match;
@@ -94,7 +95,7 @@ export async function verifySignedOneTimeCode(
   if (!durInfo) return { valid: false };
 
   const core = `${modeChar}${durTag}-${expB36}-${nonce}`;
-  const expectedSig = (await hmacSha256Hex(`OTK:${core}`, secret)).slice(0, 8).toUpperCase();
+  const expectedSig = (await hmacSha256Hex(`OTK:${core}`, secret)).slice(0, providedSig.length).toUpperCase();
   if (!constantTimeEqual(providedSig, expectedSig)) {
     return { valid: false, reason: 'Invalid signature' };
   }
@@ -123,6 +124,7 @@ export async function verifySignedOneTimeCode(
     label: isOneTime ? `OTK_${durTag}` : `PASS_${durTag}`,
     ttlSeconds: effectiveSessionSec,
     oneTime: isOneTime,
+    redeemExpiresAt,
   };
 }
 
@@ -141,6 +143,7 @@ export interface ActivationVerification {
 export interface CookieSessionStatus {
   valid: boolean;
   label?: string;
+  issuedAt?: number;
   expiresAt?: number;
 }
 
@@ -240,9 +243,10 @@ export function verifyActivationCode(
 export async function createSignedActivationToken(
   label: string,
   expiresAtMs: number,
-  secret: string
+  secret: string,
+  issuedAtMs: number = Date.now()
 ): Promise<string> {
-  const payload = toBase64Url(JSON.stringify({ l: label, exp: expiresAtMs }));
+  const payload = toBase64Url(JSON.stringify({ l: label, iat: issuedAtMs, exp: expiresAtMs }));
   const sig = await hmacSha256Hex(payload, secret);
   return `${payload}.${sig}`;
 }
@@ -282,13 +286,14 @@ export async function verifyActivationCookieHeader(
   const jsonStr = fromBase64Url(payloadB64);
   if (!jsonStr) return { valid: false };
   try {
-    const parsed = JSON.parse(jsonStr) as { l?: string; exp?: number };
+    const parsed = JSON.parse(jsonStr) as { l?: string; iat?: number; exp?: number };
     if (typeof parsed.exp !== 'number' || !Number.isFinite(parsed.exp) || nowMs >= parsed.exp) {
       return { valid: false };
     }
     return {
       valid: true,
       label: String(parsed.l || 'GUEST'),
+      issuedAt: typeof parsed.iat === 'number' ? parsed.iat : 0,
       expiresAt: parsed.exp,
     };
   } catch {
@@ -390,7 +395,7 @@ export function applyGatewaySecurityHeaders(headers: Headers, isStaticAsset: boo
 }
 
 function getBackendBaseUrl(): string {
-  return (process.env.SMARTRIVER_BACKEND_URL || 'http://54.169.219.227:8080').replace(/\/$/, '');
+  return (process.env.SMARTRIVER_BACKEND_URL || '').replace(/\/$/, '');
 }
 
 function calcAqiEpa(pm25: number): number {
@@ -643,6 +648,102 @@ function isPublicPwaAsset(rawTarget: string): boolean {
   );
 }
 
+interface RemoteGateState {
+  gate_enabled: boolean;
+  revoked_before_ms: number;
+  redeemed_count: number;
+  revoked_codes: string[];
+}
+
+let cachedGateState: { fetchedAt: number; state: RemoteGateState } | null = null;
+
+function isOwnerLabel(label: string | undefined): boolean {
+  const u = String(label || '').toUpperCase();
+  return u.startsWith('OWNER') || u === 'ADMIN';
+}
+
+function getClientIp(req: Request): string {
+  const fwd = req.headers.get('x-forwarded-for') || '';
+  if (fwd) return fwd.split(',')[0].trim();
+  return req.headers.get('x-real-ip') || 'unknown';
+}
+
+async function fetchRemoteGateState(
+  cfg: { enabled: boolean; secret: string },
+  bypassCache: boolean = false
+): Promise<RemoteGateState> {
+  const now = Date.now();
+  if (!bypassCache && cachedGateState && now - cachedGateState.fetchedAt < 2000) {
+    return cachedGateState.state;
+  }
+  // Fail-closed default: gate stays ON if backend is briefly unreachable
+  const fallback: RemoteGateState = {
+    gate_enabled: cfg.enabled,
+    revoked_before_ms: 0,
+    redeemed_count: 0,
+    revoked_codes: [],
+  };
+  const base = getBackendBaseUrl();
+  if (!base || !cfg.secret) return fallback;
+  try {
+    const r = await fetch(`${base}/api/internal/gate`, {
+      method: 'GET',
+      headers: { 'X-Gateway-Key': cfg.secret },
+      signal: AbortSignal.timeout(3500),
+    });
+    if (!r.ok) return fallback;
+    const data = (await r.json()) as Partial<RemoteGateState>;
+    const state: RemoteGateState = {
+      gate_enabled: typeof data.gate_enabled === 'boolean' ? data.gate_enabled : cfg.enabled,
+      revoked_before_ms: Number(data.revoked_before_ms || 0),
+      redeemed_count: Number(data.redeemed_count || 0),
+      revoked_codes: Array.isArray(data.revoked_codes) ? data.revoked_codes : [],
+    };
+    cachedGateState = { fetchedAt: now, state };
+    return state;
+  } catch {
+    return fallback;
+  }
+}
+
+async function postRemoteGate(
+  cfg: { secret: string },
+  payload: Record<string, unknown>
+): Promise<{ ok: boolean; status: number; data: Record<string, unknown> }> {
+  const base = getBackendBaseUrl();
+  if (!base || !cfg.secret) {
+    return { ok: false, status: 503, data: { ok: false, error: 'Backend gateway not configured.' } };
+  }
+  try {
+    const r = await fetch(`${base}/api/internal/gate`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Gateway-Key': cfg.secret,
+      },
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(4500),
+    });
+    const data = (await r.json().catch(() => ({}))) as Record<string, unknown>;
+    cachedGateState = null;
+    return { ok: r.ok, status: r.status, data };
+  } catch {
+    return { ok: false, status: 503, data: { ok: false, error: 'Could not reach gate state server.' } };
+  }
+}
+
+function isSessionValidAgainstRevocation(
+  status: CookieSessionStatus,
+  revokedBeforeMs: number
+): boolean {
+  if (!status.valid) return false;
+  if (isOwnerLabel(status.label)) return true;
+  if (revokedBeforeMs > 0 && (status.issuedAt || 0) < revokedBeforeMs) {
+    return false;
+  }
+  return true;
+}
+
 async function handleActivationEndpoint(req: Request, rawTarget: string): Promise<Response | null> {
   const cfg = getActivationConfig();
   const baseHeaders = new Headers();
@@ -655,14 +756,17 @@ async function handleActivationEndpoint(req: Request, rawTarget: string): Promis
         { status: 200, headers: baseHeaders }
       );
     }
+    const remote = await fetchRemoteGateState(cfg);
     const status = await verifyActivationCookieHeader(req.headers.get('cookie'), cfg.secret);
+    const sessionOk = isSessionValidAgainstRevocation(status, remote.revoked_before_ms);
+    const effectiveActivated = !remote.gate_enabled || sessionOk;
     return Response.json(
       {
         ok: true,
-        gate_enabled: true,
-        activated: status.valid,
-        label: status.label || null,
-        expires_at: status.expiresAt || null,
+        gate_enabled: remote.gate_enabled,
+        activated: effectiveActivated,
+        label: sessionOk ? status.label || null : null,
+        expires_at: sessionOk ? status.expiresAt || null : null,
       },
       { status: 200, headers: baseHeaders }
     );
@@ -675,6 +779,20 @@ async function handleActivationEndpoint(req: Request, rawTarget: string): Promis
         { status: 200, headers: baseHeaders }
       );
     }
+    const clientIp = getClientIp(req);
+    const rl = await postRemoteGate(cfg, { action: 'check_rate_limit', ip: clientIp });
+    if (rl.ok && rl.data.blocked) {
+      const mins = Math.max(1, Math.ceil(Number(rl.data.retry_after_sec || 60) / 60));
+      return Response.json(
+        {
+          ok: false,
+          activated: false,
+          error: `Too many failed attempts. Locked for ${mins} minute(s). Contact Law Hong Yik (+60 10-768 1707).`,
+        },
+        { status: 429, headers: baseHeaders }
+      );
+    }
+
     let code = '';
     try {
       const body = (await req.json()) as { code?: string };
@@ -688,9 +806,11 @@ async function handleActivationEndpoint(req: Request, rawTarget: string): Promis
 
     let check: SignedCodeCheck = verifyActivationCode(code, cfg.rawCodes);
     if (!check.valid) {
-      check = await verifySignedOneTimeCode(code, cfg.secret, Date.now(), true);
+      // Do not consume locally until EC2 persistent check_and_redeem confirms!
+      check = await verifySignedOneTimeCode(code, cfg.secret, Date.now(), false);
     }
     if (!check.valid || !check.label || !check.ttlSeconds) {
+      await postRemoteGate(cfg, { action: 'record_fail', ip: clientIp });
       return Response.json(
         {
           ok: false,
@@ -703,8 +823,32 @@ async function handleActivationEndpoint(req: Request, rawTarget: string): Promis
       );
     }
 
-    const expiresAt = Date.now() + check.ttlSeconds * 1000;
-    const token = await createSignedActivationToken(check.label, expiresAt, cfg.secret);
+    // Persistent revocation + single-use burn check on EC2 (for non-owner codes)
+    if (!isOwnerLabel(check.label)) {
+      const redeem = await postRemoteGate(cfg, {
+        action: 'check_and_redeem',
+        code: code.trim().toUpperCase(),
+        one_time: Boolean(check.oneTime),
+        expires_at: check.redeemExpiresAt || Date.now() + check.ttlSeconds * 1000,
+      });
+      if (!redeem.ok) {
+        return Response.json(
+          {
+            ok: false,
+            activated: false,
+            error:
+              String(redeem.data.reason || '') ||
+              'This activation code is no longer valid. Request a fresh code from Law Hong Yik.',
+          },
+          { status: 403, headers: baseHeaders }
+        );
+      }
+    }
+
+    await postRemoteGate(cfg, { action: 'clear_fail', ip: clientIp });
+    const nowMs = Date.now();
+    const expiresAt = nowMs + check.ttlSeconds * 1000;
+    const token = await createSignedActivationToken(check.label, expiresAt, cfg.secret, nowMs);
     baseHeaders.set(
       'set-cookie',
       buildActivationSetCookie(token, check.ttlSeconds, isRequestHttps(req))
@@ -723,8 +867,7 @@ async function handleActivationEndpoint(req: Request, rawTarget: string): Promis
       );
     }
     const status = await verifyActivationCookieHeader(req.headers.get('cookie'), cfg.secret);
-    const isOwner = status.valid && Boolean(status.label && (status.label.startsWith('OWNER') || status.label === 'ADMIN'));
-    if (!isOwner) {
+    if (!status.valid || !isOwnerLabel(status.label)) {
       return Response.json(
         { ok: false, error: 'Owner master code required to generate access codes.' },
         { status: 403, headers: baseHeaders }
@@ -762,6 +905,48 @@ async function handleActivationEndpoint(req: Request, rawTarget: string): Promis
     );
   }
 
+  if (rawTarget === '/_gate_control' && req.method === 'POST') {
+    if (!cfg.enabled || !cfg.secret) {
+      return Response.json(
+        { ok: false, error: 'Activation gate not configured.' },
+        { status: 503, headers: baseHeaders }
+      );
+    }
+    const status = await verifyActivationCookieHeader(req.headers.get('cookie'), cfg.secret);
+    if (!status.valid || !isOwnerLabel(status.label)) {
+      return Response.json(
+        { ok: false, error: 'Owner master code required.' },
+        { status: 403, headers: baseHeaders }
+      );
+    }
+
+    let body: { action?: string; enabled?: boolean; code?: string } = {};
+    try {
+      body = (await req.json()) as { action?: string; enabled?: boolean; code?: string };
+    } catch {
+      return Response.json({ ok: false, error: 'Invalid JSON body.' }, { status: 400, headers: baseHeaders });
+    }
+
+    const act = String(body.action || 'status');
+    if (act === 'status') {
+      const st = await fetchRemoteGateState(cfg, true);
+      return Response.json({ ok: true, ...st }, { status: 200, headers: baseHeaders });
+    }
+    if (act === 'set_gate_enabled') {
+      const r = await postRemoteGate(cfg, { action: 'set_gate_enabled', enabled: Boolean(body.enabled) });
+      return Response.json(r.data, { status: r.ok ? 200 : r.status, headers: baseHeaders });
+    }
+    if (act === 'revoke_all_guests') {
+      const r = await postRemoteGate(cfg, { action: 'revoke_all_guests' });
+      return Response.json(r.data, { status: r.ok ? 200 : r.status, headers: baseHeaders });
+    }
+    if (act === 'revoke_code') {
+      const r = await postRemoteGate(cfg, { action: 'revoke_code', code: String(body.code || '') });
+      return Response.json(r.data, { status: r.ok ? 200 : r.status, headers: baseHeaders });
+    }
+    return Response.json({ ok: false, error: 'Unknown control action.' }, { status: 400, headers: baseHeaders });
+  }
+
   if (rawTarget === '/_deactivate' && req.method === 'POST') {
     baseHeaders.set('set-cookie', buildActivationSetCookie('', 0, isRequestHttps(req)));
     return Response.json(
@@ -790,21 +975,24 @@ async function handleProxy(req: Request): Promise<Response> {
     );
   }
 
-  // Server-enforced Activation Gate: block all live API, CCTV, and evidence routes until activated
+  // Server-enforced Activation Gate: check persistent ON/OFF state + revocation epoch
   const cfg = getActivationConfig();
   if (cfg.enabled && !isPublicPwaAsset(rawTarget)) {
-    const cookieStatus = await verifyActivationCookieHeader(req.headers.get('cookie'), cfg.secret);
-    if (!cookieStatus.valid) {
-      const denyHeaders = new Headers();
-      applyGatewaySecurityHeaders(denyHeaders, false);
-      return Response.json(
-        {
-          ok: false,
-          activation_required: true,
-          error: 'Activation code required. Contact Law Hong Yik (+60 10-768 1707) to unlock live access.',
-        },
-        { status: 401, headers: denyHeaders }
-      );
+    const remote = await fetchRemoteGateState(cfg);
+    if (remote.gate_enabled) {
+      const cookieStatus = await verifyActivationCookieHeader(req.headers.get('cookie'), cfg.secret);
+      if (!isSessionValidAgainstRevocation(cookieStatus, remote.revoked_before_ms)) {
+        const denyHeaders = new Headers();
+        applyGatewaySecurityHeaders(denyHeaders, false);
+        return Response.json(
+          {
+            ok: false,
+            activation_required: true,
+            error: 'Activation code required. Contact Law Hong Yik (+60 10-768 1707) to unlock live access.',
+          },
+          { status: 401, headers: denyHeaders }
+        );
+      }
     }
   }
 
@@ -818,6 +1006,9 @@ async function handleProxy(req: Request): Promise<Response> {
   const targetUrl = `${getBackendBaseUrl()}${rawTarget}${qs ? `?${qs}` : ''}`;
 
   const headers = new Headers();
+  if (cfg.secret) {
+    headers.set('x-gateway-key', cfg.secret);
+  }
   const contentType = req.headers.get('content-type');
   if (contentType) {
     headers.set('content-type', contentType);

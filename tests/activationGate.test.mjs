@@ -62,7 +62,7 @@ test('signed activation cookies validate cleanly and reject tampered or expired 
 test('generated one-time codes validate once, reject replay, reject tamper, and expire cleanly', async () => {
   const now = Date.now();
   const gen = await generateSignedOneTimeCode('1h', true, SAMPLE_SECRET, now);
-  assert.match(gen.code, /^SRC-Q1H-[0-9A-Z]+-[0-9A-Z]{4}-[0-9A-F]{8}$/);
+  assert.match(gen.code, /^SRC-Q1H-[0-9A-Z]+-[0-9A-Z]{4}-[0-9A-F]{12}$/);
 
   // Tampered code must fail
   const bad = `${gen.code.slice(0, -2)}00`;

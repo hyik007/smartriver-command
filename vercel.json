@@ -18,6 +18,7 @@
     { "source": "/api/activate", "destination": "/api/gateway?p=/_activate" },
     { "source": "/api/deactivate", "destination": "/api/gateway?p=/_deactivate" },
     { "source": "/api/keygen", "destination": "/api/gateway?p=/_keygen" },
+    { "source": "/api/gate_control", "destination": "/api/gateway?p=/_gate_control" },
     { "source": "/keygen", "destination": "/keygen.html" },
     { "source": "/keygen/", "destination": "/keygen.html" },
     { "source": "/api/sensors", "destination": "/api/gateway?p=/api/sensors" },
