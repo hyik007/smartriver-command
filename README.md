@@ -27,7 +27,7 @@ Detects floating trash, oil slicks, toxic gas, smoke, and camera tampering in re
   </a>
 </p>
 
-[Live Portal](https://smartriver-command.vercel.app) · [1-Click Split Demo](https://smartriver-command.vercel.app/demo) · [Project Photo Evidence](#project-photo-evidence) · [Pure MAX Risk Model](#pure-max-risk-scoring) · [Benchmarks](#field-results-and-ai-benchmarks) · [Security](#security-and-access-control) · [Architecture](#system-architecture)
+[Live Portal](https://smartriver-command.vercel.app) · [1-Click Split Demo](https://smartriver-command.vercel.app/demo) · [Project Photo Evidence](#project-photo-evidence) · [Pure MAX Risk Model](#pure-max-risk-scoring) · [Benchmarks](#field-results-and-ai-benchmarks) · [Security](#security-and-access-control) · [Architecture](#system-architecture) · [Licenses](#licenses-and-open-source-credits)
 
 </div>
 
@@ -322,9 +322,26 @@ smartriver-command/
 
 ---
 
-## License and contact
+## Licenses and open-source credits
 
-- **License:** Proprietary — All Rights Reserved ([`LICENSE`](./LICENSE)). Academic inspection is permitted for Southern University College FYP evaluation; commercial use, redistribution, or re-hosting requires written permission.
+### Project license
+- **SmartRiver Command:** Proprietary — All Rights Reserved ([`LICENSE`](./LICENSE)). Academic inspection is permitted for Southern University College (`CSIS3003 / CSIS3103`) evaluation; commercial use, redistribution, or re-hosting requires written permission.
+
+### Third-party open-source stack
+SmartRiver Command builds on open-source software, AI models, and public datasets. Full versions, upstream links, and attribution notices live in [`THIRD_PARTY_LICENSES.md`](./THIRD_PARTY_LICENSES.md).
+
+| Category | Technologies & Libraries Used | License |
+|---|---|---|
+| **Database & Cloud** | [Supabase](https://github.com/supabase/supabase) (`@supabase/supabase-js` · MIT, Platform · Apache-2.0), PostgreSQL 17.1 (PostgreSQL License), [Tailscale](https://github.com/tailscale/tailscale) (BSD-3-Clause), Vercel, AWS EC2 | MIT / Apache-2.0 / BSD-3-Clause |
+| **AI & Computer Vision** | [Ultralytics YOLO11n](https://github.com/ultralytics/ultralytics) (AGPL-3.0, academic/research use), [PyTorch](https://github.com/pytorch/pytorch) (BSD-3-Clause), [OpenCV](https://github.com/opencv/opencv) (Apache-2.0), [NumPy](https://github.com/numpy/numpy) (BSD-3-Clause), [Flask](https://github.com/pallets/flask) (BSD-3-Clause) | AGPL-3.0 / BSD-3-Clause / Apache-2.0 |
+| **Frontend & Liquid Glass UI** | [React 19](https://github.com/facebook/react) (MIT), [TypeScript](https://github.com/microsoft/TypeScript) (Apache-2.0), [Vite](https://github.com/vitejs/vite) (MIT), [Tailwind CSS](https://github.com/tailwindlabs/tailwindcss) (MIT), [liquid-glass-react](https://github.com/rdev/liquid-glass-react) (MIT), [Glisse](https://www.npmjs.com/package/glisse) (MIT), [Recharts](https://github.com/recharts/recharts) (MIT), [Lucide](https://github.com/lucide-icons/lucide) (ISC), [Leaflet](https://github.com/Leaflet/Leaflet) (BSD-2-Clause) | MIT / Apache-2.0 / ISC / BSD-2-Clause |
+| **ESP32 Firmware** | [Arduino Core for ESP32](https://github.com/espressif/arduino-esp32) (LGPL-2.1), [Adafruit DHT Library](https://github.com/adafruit/DHT-sensor-library) (MIT) | LGPL-2.1 / MIT |
+| **Maps, Data & Fonts** | [OpenStreetMap & Nominatim](https://www.openstreetmap.org/copyright) (ODbL 1.0), Esri World Imagery, [Open-Meteo Air Quality API](https://open-meteo.com) (CC BY 4.0), Plus Jakarta Sans & JetBrains Mono (SIL OFL-1.1) | ODbL 1.0 / CC BY 4.0 / OFL-1.1 |
+
+---
+
+## Team and contact
+
 - **Built by:** Law Hong Yik (`D250180B`, [@hyik007](https://github.com/hyik007)) and Tan Chun Kiat (`D250184B`)
 - **Supervisor:** Ts. So Yong Quay
 - **Programme:** Department of Computer Science, Southern University College (`CSIS3003 / CSIS3103 · 2026C`)
