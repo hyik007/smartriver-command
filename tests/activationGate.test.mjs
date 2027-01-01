@@ -7,7 +7,7 @@ import {
   parseActivationCodes,
   verifyActivationCode,
   verifyActivationCookieHeader,
-} from '../api/activation.ts';
+} from '../api/gateway.ts';
 
 const SAMPLE_ENV = 'OWNER:SRC-OWN-9999,GUEST1:SRC-DEMO-1111,GUEST2:SRC-DEMO-2222';
 const SAMPLE_SECRET = 'test_hmac_secret_32_bytes_minimum_value';
