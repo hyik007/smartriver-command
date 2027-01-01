@@ -14,6 +14,9 @@
     }
   ],
   "rewrites": [
+    { "source": "/api/access", "destination": "/api/gateway?p=/_access" },
+    { "source": "/api/activate", "destination": "/api/gateway?p=/_activate" },
+    { "source": "/api/deactivate", "destination": "/api/gateway?p=/_deactivate" },
     { "source": "/api/sensors", "destination": "/api/gateway?p=/api/sensors" },
     { "source": "/api/rbac", "destination": "/api/gateway?p=/api/rbac" },
     { "source": "/api/haze", "destination": "/api/gateway?p=/api/haze" },

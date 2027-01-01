@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Columns2, ExternalLink, Monitor, RefreshCw, Smartphone, Waves, Wifi, BatteryCharging } from 'lucide-react';
+import { Columns2, ExternalLink, Lock, Monitor, RefreshCw, Smartphone, Waves, Wifi, BatteryCharging } from 'lucide-react';
 
 type DemoLayout = 'split' | 'hq' | 'android';
 
@@ -77,6 +77,19 @@ export const DualDemoView: React.FC = () => {
           >
             <RefreshCw className="w-3.5 h-3.5 text-teal-400" />
             <span className="hidden sm:inline">Reload Both</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={async () => {
+              await fetch('/api/deactivate', { method: 'POST', credentials: 'include' }).catch(() => {});
+              window.location.reload();
+            }}
+            className="px-2.5 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-xs font-semibold text-amber-300 flex items-center gap-1.5 cursor-pointer transition"
+            title="Lock portal and require activation code again"
+          >
+            <Lock className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Lock</span>
           </button>
 
           <a

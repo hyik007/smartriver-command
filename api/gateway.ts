@@ -1,3 +1,11 @@
+import {
+  buildActivationSetCookie,
+  createSignedActivationToken,
+  parseActivationCodes,
+  verifyActivationCode,
+  verifyActivationCookieHeader,
+} from './activation.ts';
+
 export const ALLOWED_GATEWAY_PREFIXES = [
   '/api/',
   '/video_feed',
@@ -303,9 +311,120 @@ function buildRbacFallbackResponse(): Response {
   );
 }
 
+function getActivationConfig() {
+  const rawCodes = process.env.SMARTRIVER_ACTIVATION_CODES || '';
+  const entries = parseActivationCodes(rawCodes);
+  const secret =
+    process.env.SMARTRIVER_GATE_SECRET ||
+    (rawCodes ? `sr_gate_fallback_${rawCodes.length}_${rawCodes.slice(0, 8)}` : '');
+  return {
+    enabled: entries.length > 0,
+    rawCodes,
+    secret,
+  };
+}
+
+function isRequestHttps(req: Request): boolean {
+  const proto = req.headers.get('x-forwarded-proto') || '';
+  if (proto.toLowerCase() === 'https') return true;
+  return req.url.startsWith('https://');
+}
+
+function isPublicPwaAsset(rawTarget: string): boolean {
+  return (
+    rawTarget === '/manifest.json' ||
+    rawTarget === '/sw.js' ||
+    rawTarget === '/app_icon_192.png' ||
+    rawTarget === '/app_icon_512.png'
+  );
+}
+
+async function handleActivationEndpoint(req: Request, rawTarget: string): Promise<Response | null> {
+  const cfg = getActivationConfig();
+  const baseHeaders = new Headers();
+  applyGatewaySecurityHeaders(baseHeaders, false);
+
+  if (rawTarget === '/_access' && req.method === 'GET') {
+    if (!cfg.enabled) {
+      return Response.json(
+        { ok: true, gate_enabled: false, activated: true, label: 'LOCAL_DEV' },
+        { status: 200, headers: baseHeaders }
+      );
+    }
+    const status = await verifyActivationCookieHeader(req.headers.get('cookie'), cfg.secret);
+    return Response.json(
+      {
+        ok: true,
+        gate_enabled: true,
+        activated: status.valid,
+        label: status.label || null,
+        expires_at: status.expiresAt || null,
+      },
+      { status: 200, headers: baseHeaders }
+    );
+  }
+
+  if (rawTarget === '/_activate' && req.method === 'POST') {
+    if (!cfg.enabled) {
+      return Response.json(
+        { ok: true, gate_enabled: false, activated: true, label: 'LOCAL_DEV' },
+        { status: 200, headers: baseHeaders }
+      );
+    }
+    let code = '';
+    try {
+      const body = (await req.json()) as { code?: string };
+      code = String(body?.code || '');
+    } catch {
+      return Response.json(
+        { ok: false, error: 'Enter a valid activation code.' },
+        { status: 400, headers: baseHeaders }
+      );
+    }
+
+    const check = verifyActivationCode(code, cfg.rawCodes);
+    if (!check.valid || !check.label || !check.ttlSeconds) {
+      return Response.json(
+        {
+          ok: false,
+          activated: false,
+          error: 'Invalid activation code. Contact Law Hong Yik on WhatsApp (+60 10-768 1707) to request access.',
+        },
+        { status: 403, headers: baseHeaders }
+      );
+    }
+
+    const expiresAt = Date.now() + check.ttlSeconds * 1000;
+    const token = await createSignedActivationToken(check.label, expiresAt, cfg.secret);
+    baseHeaders.set(
+      'set-cookie',
+      buildActivationSetCookie(token, check.ttlSeconds, isRequestHttps(req))
+    );
+    return Response.json(
+      { ok: true, gate_enabled: true, activated: true, label: check.label, expires_at: expiresAt },
+      { status: 200, headers: baseHeaders }
+    );
+  }
+
+  if (rawTarget === '/_deactivate' && req.method === 'POST') {
+    baseHeaders.set('set-cookie', buildActivationSetCookie('', 0, isRequestHttps(req)));
+    return Response.json(
+      { ok: true, gate_enabled: cfg.enabled, activated: false },
+      { status: 200, headers: baseHeaders }
+    );
+  }
+
+  return null;
+}
+
 async function handleProxy(req: Request): Promise<Response> {
   const reqUrl = new URL(req.url);
   const rawTarget = reqUrl.searchParams.get('p') || '';
+
+  const gateResponse = await handleActivationEndpoint(req, rawTarget);
+  if (gateResponse) {
+    return gateResponse;
+  }
 
   const validation = validateGatewayPath(rawTarget);
   if (!validation.ok) {
@@ -313,6 +432,24 @@ async function handleProxy(req: Request): Promise<Response> {
       { ok: false, error: 'Invalid or disallowed gateway target path.' },
       { status: 400 }
     );
+  }
+
+  // Server-enforced Activation Gate: block all live API, CCTV, and evidence routes until activated
+  const cfg = getActivationConfig();
+  if (cfg.enabled && !isPublicPwaAsset(rawTarget)) {
+    const cookieStatus = await verifyActivationCookieHeader(req.headers.get('cookie'), cfg.secret);
+    if (!cookieStatus.valid) {
+      const denyHeaders = new Headers();
+      applyGatewaySecurityHeaders(denyHeaders, false);
+      return Response.json(
+        {
+          ok: false,
+          activation_required: true,
+          error: 'Activation code required. Contact Law Hong Yik (+60 10-768 1707) to unlock live access.',
+        },
+        { status: 401, headers: denyHeaders }
+      );
+    }
   }
 
   const upstreamParams = new URLSearchParams();

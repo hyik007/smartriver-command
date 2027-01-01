@@ -17,7 +17,7 @@ Detects floating trash, oil slicks, toxic gas, smoke, and camera tampering in re
     <img src="https://img.shields.io/badge/Split_Demo-HQ_%2B_Android_Worker-0284c7?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Dual Role Demo" />
   </a>
   <a href="#testing-and-local-setup">
-    <img src="https://img.shields.io/badge/Unit_Tests-15%2F15_Passing-16a34a?style=for-the-badge&logo=node.js&logoColor=white" alt="15/15 Tests Passing" />
+    <img src="https://img.shields.io/badge/Unit_Tests-18%2F18_Passing-16a34a?style=for-the-badge&logo=node.js&logoColor=white" alt="18/18 Tests Passing" />
   </a>
   <a href="#field-results-and-ai-benchmarks">
     <img src="https://img.shields.io/badge/YOLO11n-97.43%25_mAP%4050-4f46e5?style=for-the-badge" alt="YOLO11n 97.43% mAP@50" />
@@ -43,10 +43,11 @@ SmartRiver Command mounts everything **above the riverbank with zero water conta
 
 ---
 
-## Live demo
+## Live demo (activation protected)
 
 - **Main Portal:** [https://smartriver-command.vercel.app](https://smartriver-command.vercel.app)
 - **1-Click Dual-Role Demo:** [https://smartriver-command.vercel.app/demo](https://smartriver-command.vercel.app/demo) — opens the Chrome Desktop HQ Admin dashboard on the left and the Android Field Worker PWA on the right in isolated live sessions, with zero-reload switching between Split View, HQ Chrome, and Android Worker.
+- **Activation Code Required:** Both the live portal and all backend proxy APIs (`/api/sensors`, `/api/rbac`, `/video_feed`, evidence images) are protected by a server-enforced HMAC activation gate. To request a guest demo code, message **Law Hong Yik on WhatsApp at [+60 10-768 1707](https://wa.me/60107681707)**.
 
 ---
 
@@ -116,7 +117,7 @@ This operator mirrors **DOE Malaysia's API / IPU**, the **U.S. EPA AQI (EPA-403/
 | **YOLO11n Validation** | **`97.43%` mAP@50** (`80.04%` mAP@50–95) | `94.50%` precision, `96.92%` recall (`person 99.5%`, `floating_debris 95.3%`) |
 | **Clean-Water False Murky Rate** | **`0.0%`** (`0 / 24` unseen clean frames) | Down from `1` false murky and `6` false positives on legacy baseline |
 | **Inference Speed** | **`28.28 ms/frame`** (GPU) / `~272 ms` (EC2 CPU) | `~35 FPS` on GPU, `~3.7 FPS` live on CPU-only AWS EC2 |
-| **Automated Code Tests** | **`15 / 15` passing** (6 test suites) | Pure MAX, 100 m GPS, Padlock PIN, Gateway security, Reports, Mobile nav |
+| **Automated Code Tests** | **`18 / 18` passing** (7 test suites) | Activation Gate, Pure MAX, 100 m GPS, Padlock PIN, Gateway security, Reports, Mobile nav |
 | **User Acceptance Testing** | **`3.85 / 5`** (`N = 10`: 4 HQ, 6 Operators) | Highest: UI Clarity (`4.4`) & Monitoring (`4.2`); lowest: Inventory (`3.5`) |
 
 ---
@@ -173,7 +174,7 @@ npm run dev
 Run the automated test suite and production build:
 
 ```bash
-# Run all 6 Node.js test suites (15/15 passing)
+# Run all 7 Node.js test suites (18/18 passing)
 node --experimental-strip-types --test tests/*.test.mjs
 
 # Type-check and build production bundle
@@ -206,9 +207,10 @@ smartriver-command/
 
 ---
 
-## Team and contact
+## License and contact
 
+- **License:** Proprietary — All Rights Reserved ([`LICENSE`](./LICENSE)). Academic inspection is permitted for Southern University College FYP evaluation; commercial use, redistribution, or re-hosting requires written permission.
 - **Built by:** Law Hong Yik (`D250180B`, [@hyik007](https://github.com/hyik007)) and Tan Chun Kiat (`D250184B`)
 - **Supervisor:** Ts. So Yong Quay
 - **Programme:** Department of Computer Science, Southern University College (`CSIS3003 / CSIS3103 · 2026C`)
-- **WhatsApp:** [+60 10-768 1707](https://wa.me/60107681707) (pilots, demos, or technical questions)
+- **WhatsApp:** [+60 10-768 1707](https://wa.me/60107681707) (activation codes, pilots, demos, or technical questions)
