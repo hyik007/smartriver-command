@@ -1,6 +1,130 @@
 export const ACTIVATION_COOKIE_NAME = 'sr_activation';
 export const OWNER_SESSION_TTL_SEC = 7 * 24 * 60 * 60; // 7 days
 export const GUEST_SESSION_TTL_SEC = 24 * 60 * 60; // 24 hours
+export const ONE_TIME_REDEEM_WINDOW_MS = 10 * 60 * 1000; // 10 min quick redeem window
+
+export type KeyDurationKey = '15m' | '1h' | '6h' | '24h' | '7d';
+
+const DURATION_TABLE: Record<KeyDurationKey, { tag: string; sessionSec: number }> = {
+  '15m': { tag: '15M', sessionSec: 15 * 60 },
+  '1h': { tag: '1H', sessionSec: 60 * 60 },
+  '6h': { tag: '6H', sessionSec: 6 * 60 * 60 },
+  '24h': { tag: '24H', sessionSec: 24 * 60 * 60 },
+  '7d': { tag: '7D', sessionSec: 7 * 24 * 60 * 60 },
+};
+
+const TAG_TO_DURATION: Record<string, { key: KeyDurationKey; sessionSec: number }> = {
+  '15M': { key: '15m', sessionSec: 15 * 60 },
+  '1H': { key: '1h', sessionSec: 60 * 60 },
+  '6H': { key: '6h', sessionSec: 6 * 60 * 60 },
+  '24H': { key: '24h', sessionSec: 24 * 60 * 60 },
+  '7D': { key: '7d', sessionSec: 7 * 24 * 60 * 60 },
+};
+
+// Warm-instance single-use tracking (pruned automatically on expiry)
+const redeemedOneTimeCodes = new Map<string, number>();
+
+function pruneRedeemedCodes(nowMs: number): void {
+  for (const [k, exp] of redeemedOneTimeCodes.entries()) {
+    if (nowMs >= exp) redeemedOneTimeCodes.delete(k);
+  }
+}
+
+export interface GeneratedOneTimeCode {
+  code: string;
+  durationKey: KeyDurationKey;
+  oneTime: boolean;
+  redeemExpiresAt: number;
+  sessionTtlSec: number;
+}
+
+export async function generateSignedOneTimeCode(
+  durationKey: KeyDurationKey,
+  oneTime: boolean,
+  secret: string,
+  nowMs: number = Date.now()
+): Promise<GeneratedOneTimeCode> {
+  const cfg = DURATION_TABLE[durationKey] || DURATION_TABLE['1h'];
+  const modeChar = oneTime ? 'Q' : 'T';
+  const redeemWindowMs = oneTime
+    ? Math.min(ONE_TIME_REDEEM_WINDOW_MS, cfg.sessionSec * 1000)
+    : cfg.sessionSec * 1000;
+  const redeemExpiresAt = nowMs + redeemWindowMs;
+  const expMin = Math.ceil(redeemExpiresAt / 60_000);
+  const expB36 = expMin.toString(36).toUpperCase();
+
+  const alph = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const rnd = new Uint8Array(4);
+  crypto.getRandomValues(rnd);
+  let nonce = '';
+  for (let i = 0; i < 4; i += 1) {
+    nonce += alph[rnd[i] % alph.length];
+  }
+
+  const core = `${modeChar}${cfg.tag}-${expB36}-${nonce}`;
+  const sigFull = await hmacSha256Hex(`OTK:${core}`, secret);
+  const sig8 = sigFull.slice(0, 8).toUpperCase();
+  return {
+    code: `SRC-${core}-${sig8}`,
+    durationKey,
+    oneTime,
+    redeemExpiresAt: expMin * 60_000,
+    sessionTtlSec: cfg.sessionSec,
+  };
+}
+
+export interface SignedCodeCheck extends ActivationVerification {
+  reason?: string;
+  oneTime?: boolean;
+}
+
+export async function verifySignedOneTimeCode(
+  inputCode: string,
+  secret: string,
+  nowMs: number = Date.now(),
+  consume: boolean = true
+): Promise<SignedCodeCheck> {
+  if (!secret) return { valid: false };
+  const norm = String(inputCode || '').trim().toUpperCase();
+  const match = /^SRC-([QT])(15M|1H|6H|24H|7D)-([0-9A-Z]{4,8})-([0-9A-Z]{4})-([0-9A-F]{8})$/.exec(norm);
+  if (!match) return { valid: false };
+
+  const [, modeChar, durTag, expB36, nonce, providedSig] = match;
+  const durInfo = TAG_TO_DURATION[durTag];
+  if (!durInfo) return { valid: false };
+
+  const core = `${modeChar}${durTag}-${expB36}-${nonce}`;
+  const expectedSig = (await hmacSha256Hex(`OTK:${core}`, secret)).slice(0, 8).toUpperCase();
+  if (!constantTimeEqual(providedSig, expectedSig)) {
+    return { valid: false, reason: 'Invalid signature' };
+  }
+
+  const expMin = parseInt(expB36, 36);
+  const redeemExpiresAt = expMin * 60_000;
+  if (!Number.isFinite(redeemExpiresAt) || nowMs >= redeemExpiresAt) {
+    return { valid: false, reason: 'This activation code has expired. Request a fresh code from Law Hong Yik.' };
+  }
+
+  const isOneTime = modeChar === 'Q';
+  pruneRedeemedCodes(nowMs);
+  if (isOneTime && redeemedOneTimeCodes.has(norm)) {
+    return { valid: false, reason: 'This one-time code was already redeemed. Request a new code from Law Hong Yik.' };
+  }
+  if (isOneTime && consume) {
+    redeemedOneTimeCodes.set(norm, redeemExpiresAt);
+  }
+
+  const effectiveSessionSec = isOneTime
+    ? durInfo.sessionSec
+    : Math.max(60, Math.floor((redeemExpiresAt - nowMs) / 1000));
+
+  return {
+    valid: true,
+    label: isOneTime ? `OTK_${durTag}` : `PASS_${durTag}`,
+    ttlSeconds: effectiveSessionSec,
+    oneTime: isOneTime,
+  };
+}
 
 export interface ActivationCodeEntry {
   label: string;
@@ -562,13 +686,18 @@ async function handleActivationEndpoint(req: Request, rawTarget: string): Promis
       );
     }
 
-    const check = verifyActivationCode(code, cfg.rawCodes);
+    let check: SignedCodeCheck = verifyActivationCode(code, cfg.rawCodes);
+    if (!check.valid) {
+      check = await verifySignedOneTimeCode(code, cfg.secret, Date.now(), true);
+    }
     if (!check.valid || !check.label || !check.ttlSeconds) {
       return Response.json(
         {
           ok: false,
           activated: false,
-          error: 'Invalid activation code. Contact Law Hong Yik on WhatsApp (+60 10-768 1707) to request access.',
+          error:
+            check.reason ||
+            'Invalid activation code. Contact Law Hong Yik on WhatsApp (+60 10-768 1707) to request access.',
         },
         { status: 403, headers: baseHeaders }
       );
@@ -582,6 +711,53 @@ async function handleActivationEndpoint(req: Request, rawTarget: string): Promis
     );
     return Response.json(
       { ok: true, gate_enabled: true, activated: true, label: check.label, expires_at: expiresAt },
+      { status: 200, headers: baseHeaders }
+    );
+  }
+
+  if (rawTarget === '/_keygen' && req.method === 'POST') {
+    if (!cfg.enabled || !cfg.secret) {
+      return Response.json(
+        { ok: false, error: 'Activation gate is not configured on this environment.' },
+        { status: 503, headers: baseHeaders }
+      );
+    }
+    const status = await verifyActivationCookieHeader(req.headers.get('cookie'), cfg.secret);
+    const isOwner = status.valid && Boolean(status.label && (status.label.startsWith('OWNER') || status.label === 'ADMIN'));
+    if (!isOwner) {
+      return Response.json(
+        { ok: false, error: 'Owner master code required to generate access codes.' },
+        { status: 403, headers: baseHeaders }
+      );
+    }
+
+    let durationKey: KeyDurationKey = '1h';
+    let oneTime = true;
+    try {
+      const body = (await req.json()) as { duration?: string; one_time?: boolean };
+      const d = String(body?.duration || '1h').toLowerCase() as KeyDurationKey;
+      if (d in DURATION_TABLE) {
+        durationKey = d;
+      }
+      if (typeof body?.one_time === 'boolean') {
+        oneTime = body.one_time;
+      }
+    } catch {
+      // use defaults
+    }
+
+    const gen = await generateSignedOneTimeCode(durationKey, oneTime, cfg.secret);
+    return Response.json(
+      {
+        ok: true,
+        code: gen.code,
+        duration: gen.durationKey,
+        one_time: gen.oneTime,
+        redeem_expires_at: gen.redeemExpiresAt,
+        session_ttl_sec: gen.sessionTtlSec,
+        portal_url: 'https://smartriver-command.vercel.app',
+        demo_url: 'https://smartriver-command.vercel.app/demo',
+      },
       { status: 200, headers: baseHeaders }
     );
   }

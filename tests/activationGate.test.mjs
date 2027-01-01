@@ -4,9 +4,11 @@ import {
   ACTIVATION_COOKIE_NAME,
   buildActivationSetCookie,
   createSignedActivationToken,
+  generateSignedOneTimeCode,
   parseActivationCodes,
   verifyActivationCode,
   verifyActivationCookieHeader,
+  verifySignedOneTimeCode,
 } from '../api/gateway.ts';
 
 const SAMPLE_ENV = 'OWNER:SRC-OWN-9999,GUEST1:SRC-DEMO-1111,GUEST2:SRC-DEMO-2222';
@@ -55,4 +57,28 @@ test('signed activation cookies validate cleanly and reject tampered or expired 
   assert.match(setCookie, /HttpOnly/);
   assert.match(setCookie, /SameSite=Lax/);
   assert.match(setCookie, /Secure/);
+});
+
+test('generated one-time codes validate once, reject replay, reject tamper, and expire cleanly', async () => {
+  const now = Date.now();
+  const gen = await generateSignedOneTimeCode('1h', true, SAMPLE_SECRET, now);
+  assert.match(gen.code, /^SRC-Q1H-[0-9A-Z]+-[0-9A-Z]{4}-[0-9A-F]{8}$/);
+
+  // Tampered code must fail
+  const bad = `${gen.code.slice(0, -2)}00`;
+  assert.equal((await verifySignedOneTimeCode(bad, SAMPLE_SECRET, now + 1000, false)).valid, false);
+
+  // Expired code (after 10-min redeem window) must fail
+  const expiredRes = await verifySignedOneTimeCode(gen.code, SAMPLE_SECRET, now + 15 * 60_000, false);
+  assert.equal(expiredRes.valid, false);
+
+  // First redemption succeeds
+  const first = await verifySignedOneTimeCode(gen.code, SAMPLE_SECRET, now + 5000, true);
+  assert.equal(first.valid, true);
+  assert.equal(first.ttlSeconds, 3600);
+
+  // Second redemption of same One-Time code must fail (replay protection)
+  const second = await verifySignedOneTimeCode(gen.code, SAMPLE_SECRET, now + 6000, true);
+  assert.equal(second.valid, false);
+  assert.match(String(second.reason || ''), /already redeemed/i);
 });

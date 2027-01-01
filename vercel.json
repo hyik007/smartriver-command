@@ -17,6 +17,9 @@
     { "source": "/api/access", "destination": "/api/gateway?p=/_access" },
     { "source": "/api/activate", "destination": "/api/gateway?p=/_activate" },
     { "source": "/api/deactivate", "destination": "/api/gateway?p=/_deactivate" },
+    { "source": "/api/keygen", "destination": "/api/gateway?p=/_keygen" },
+    { "source": "/keygen", "destination": "/keygen.html" },
+    { "source": "/keygen/", "destination": "/keygen.html" },
     { "source": "/api/sensors", "destination": "/api/gateway?p=/api/sensors" },
     { "source": "/api/rbac", "destination": "/api/gateway?p=/api/rbac" },
     { "source": "/api/haze", "destination": "/api/gateway?p=/api/haze" },
@@ -34,6 +37,6 @@
     { "source": "/SmartRiver.apk", "destination": "/api/gateway?p=/SmartRiver.apk" },
     { "source": "/download_standalone_app", "destination": "/api/gateway?p=/download_standalone_app" },
     { "source": "/download_ios_profile", "destination": "/api/gateway?p=/download_ios_profile" },
-    { "source": "/((?!api/|assets/|static/|manifest\\.json|sw\\.js|apple-touch-icon\\.png|app_icon_).*)", "destination": "/index.html" }
+    { "source": "/((?!api/|assets/|static/|manifest\\.json|keygen-manifest\\.json|keygen\\.html|sw\\.js|apple-touch-icon\\.png|app_icon_).*)", "destination": "/index.html" }
   ]
 }
